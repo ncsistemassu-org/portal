@@ -1,0 +1,343 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: light;
+
+    --background: 0 0% 100%;
+    --foreground: 222 24% 10%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 222 24% 10%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 24% 10%;
+
+    /* Deep emerald — the NCSISTEMAS brand accent */
+    --primary: 158 74% 29%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 220 20% 96%;
+    --secondary-foreground: 222 24% 12%;
+
+    --muted: 220 20% 96.5%;
+    --muted-foreground: 220 9% 44%;
+
+    --accent: 158 48% 95%;
+    --accent-foreground: 158 78% 22%;
+
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 220 16% 90%;
+    --input: 220 16% 88%;
+    --ring: 158 74% 29%;
+
+    --radius: 0.85rem;
+
+    /* Ink surfaces */
+    --ink: 222 32% 7%;
+    --ink-foreground: 210 25% 96%;
+    --ink-muted: 218 12% 64%;
+
+    /* Legacy tokens kept for compatibility */
+    --dark-bg: 222 32% 7%;
+    --dark-foreground: 210 25% 96%;
+
+    --sidebar-background: 0 0% 99%;
+    --sidebar-foreground: 222 20% 20%;
+    --sidebar-primary: 158 74% 29%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 158 48% 95%;
+    --sidebar-accent-foreground: 158 78% 22%;
+    --sidebar-border: 220 16% 90%;
+    --sidebar-ring: 158 74% 29%;
+
+    /* Brand scale — theme aware */
+    --brand-50: 158 62% 96%;
+    --brand-100: 158 58% 92%;
+    --brand-200: 158 52% 84%;
+    --brand-300: 158 46% 72%;
+    --brand-400: 158 55% 56%;
+    --brand-500: 158 64% 42%;
+    --brand-600: 158 74% 31%;
+    --brand-700: 158 78% 24%;
+    --brand-800: 158 72% 19%;
+    --brand-900: 158 66% 15%;
+  }
+
+  .dark {
+    color-scheme: dark;
+
+    --background: 222 34% 6%;
+    --foreground: 210 24% 96%;
+
+    --card: 222 30% 9%;
+    --card-foreground: 210 24% 96%;
+
+    --popover: 222 30% 9%;
+    --popover-foreground: 210 24% 96%;
+
+    /* Brighter emerald for legibility on dark surfaces; dark ink text on buttons */
+    --primary: 158 64% 45%;
+    --primary-foreground: 162 42% 8%;
+
+    --secondary: 220 18% 16%;
+    --secondary-foreground: 210 22% 92%;
+
+    --muted: 220 18% 14%;
+    --muted-foreground: 218 12% 64%;
+
+    --accent: 158 34% 16%;
+    --accent-foreground: 158 72% 72%;
+
+    --destructive: 0 64% 52%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 220 14% 20%;
+    --input: 220 14% 24%;
+    --ring: 158 64% 45%;
+
+    /* Ink panels lift slightly above the page instead of disappearing */
+    --ink: 222 26% 11%;
+    --ink-foreground: 210 25% 96%;
+    --ink-muted: 218 12% 68%;
+
+    --dark-bg: 222 34% 6%;
+    --dark-foreground: 210 24% 96%;
+
+    --sidebar-background: 222 30% 9%;
+    --sidebar-foreground: 210 22% 92%;
+    --sidebar-primary: 158 64% 45%;
+    --sidebar-primary-foreground: 162 42% 8%;
+    --sidebar-accent: 158 34% 16%;
+    --sidebar-accent-foreground: 158 72% 72%;
+    --sidebar-border: 220 14% 20%;
+    --sidebar-ring: 158 64% 45%;
+
+    /* Brand scale inverted for dark: tinted backgrounds stay dark, text gets brighter */
+    --brand-50: 158 42% 13%;
+    --brand-100: 158 42% 17%;
+    --brand-200: 158 40% 24%;
+    --brand-300: 158 44% 36%;
+    --brand-400: 158 54% 56%;
+    --brand-500: 158 62% 46%;
+    --brand-600: 158 70% 54%;
+    --brand-700: 158 76% 64%;
+    --brand-800: 158 70% 74%;
+    --brand-900: 158 60% 84%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+    background-color: hsl(var(--background));
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    text-rendering: optimizeLegibility;
+    transition:
+      background-color 0.25s ease,
+      color 0.25s ease;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    @apply font-display font-semibold tracking-[-0.02em];
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background: hsl(var(--primary) / 0.18);
+    color: hsl(var(--foreground));
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-[1220px] px-5 sm:px-6 lg:px-8;
+  }
+
+  .section {
+    @apply py-20 md:py-24 lg:py-28;
+  }
+
+  .section-tight {
+    @apply py-16 md:py-20;
+  }
+
+  .eyebrow {
+    @apply inline-flex items-center gap-2 rounded-full border border-border bg-background/70 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground backdrop-blur;
+  }
+
+  .eyebrow-dark {
+    @apply border-white/10 bg-white/5 text-white/70;
+  }
+
+  .eyebrow-dot {
+    @apply h-1.5 w-1.5 rounded-full bg-primary;
+  }
+
+  .display-1 {
+    @apply font-display text-[2.6rem] font-semibold leading-[1.04] tracking-[-0.035em] sm:text-5xl md:text-6xl lg:text-[4.15rem];
+  }
+
+  .display-2 {
+    @apply font-display text-[2.1rem] font-semibold leading-[1.08] tracking-[-0.03em] sm:text-4xl lg:text-[2.85rem];
+  }
+
+  .display-3 {
+    @apply font-display text-2xl font-semibold leading-tight tracking-[-0.02em] sm:text-3xl;
+  }
+
+  .lead {
+    @apply text-base leading-relaxed text-muted-foreground sm:text-[1.0625rem];
+  }
+
+  .btn {
+    @apply inline-flex select-none items-center justify-center gap-2 rounded-full text-sm font-semibold leading-none transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50;
+  }
+
+  .btn svg {
+    @apply h-4 w-4 shrink-0;
+  }
+
+  .btn-sm {
+    @apply h-9 px-4 text-[13px];
+  }
+
+  .btn-md {
+    @apply h-11 px-5;
+  }
+
+  .btn-lg {
+    @apply h-12 px-6 text-[15px];
+  }
+
+  .btn-primary {
+    @apply bg-primary text-primary-foreground shadow-xs hover:bg-primary/90 hover:shadow-glow;
+  }
+
+  .btn-outline {
+    @apply border border-border bg-background text-foreground hover:border-foreground/20 hover:bg-muted;
+  }
+
+  .btn-ghost {
+    @apply text-foreground hover:bg-muted;
+  }
+
+  .btn-dark {
+    @apply bg-white text-ink hover:bg-white/90;
+  }
+
+  .btn-outline-dark {
+    @apply border border-white/15 bg-transparent text-white hover:border-white/30 hover:bg-white/5;
+  }
+
+  .card-soft {
+    @apply rounded-2xl border border-border bg-card;
+    box-shadow: 0 1px 2px 0 rgb(16 24 40 / 0.04);
+  }
+
+  .card-interactive {
+    @apply card-soft transition-all duration-300 hover:-translate-y-0.5 hover:border-foreground/15 hover:shadow-soft;
+  }
+
+  .surface-ink {
+    background-color: hsl(var(--ink));
+    color: hsl(var(--ink-foreground));
+  }
+
+  .surface-subtle {
+    background-color: hsl(var(--muted) / 0.55);
+  }
+
+  .text-gradient {
+    @apply bg-clip-text text-transparent;
+    background-image: linear-gradient(110deg, hsl(158 74% 34%), hsl(158 58% 48%) 55%, hsl(162 66% 38%));
+  }
+
+  .dark .text-gradient {
+    background-image: linear-gradient(110deg, hsl(158 72% 60%), hsl(160 74% 50%) 55%, hsl(162 68% 58%));
+  }
+
+  .text-gradient-light {
+    @apply bg-clip-text text-transparent;
+    background-image: linear-gradient(110deg, hsl(158 70% 62%), hsl(160 72% 46%));
+  }
+
+  .grid-bg {
+    background-image: linear-gradient(to right, hsl(var(--border) / 0.55) 1px, transparent 1px),
+      linear-gradient(to bottom, hsl(var(--border) / 0.55) 1px, transparent 1px);
+    background-size: 64px 64px;
+  }
+
+  .grid-bg-dark {
+    background-image: linear-gradient(to right, rgb(255 255 255 / 0.05) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(255 255 255 / 0.05) 1px, transparent 1px);
+    background-size: 64px 64px;
+  }
+
+  .dot-bg {
+    background-image: radial-gradient(hsl(var(--foreground) / 0.08) 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+
+  .fade-mask {
+    mask-image: radial-gradient(ellipse 70% 70% at 50% 40%, black 40%, transparent 100%);
+  }
+
+  .hairline-grid > * {
+    @apply border-border;
+  }
+
+  .skip-link {
+    @apply fixed left-4 top-4 z-[100] -translate-y-24 rounded-full bg-foreground px-4 py-2 text-sm font-semibold text-background transition-transform focus:translate-y-0;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}

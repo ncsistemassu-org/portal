@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="pt-AO">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#138158" />
+
+    <script>
+      // Apply the saved / system theme before first paint to avoid a flash.
+      (function () {
+        try {
+          var stored = localStorage.getItem("ncs-theme");
+          var prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+          var isDark = stored === "dark" || (stored !== "light" && prefersDark);
+          var root = document.documentElement;
+          root.classList.toggle("dark", isDark);
+          root.style.colorScheme = isDark ? "dark" : "light";
+          root.dataset.theme = isDark ? "dark" : "light";
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute("content", isDark ? "#0a0e14" : "#138158");
+        } catch (error) {
+          /* ignore — theme falls back to the system default */
+        }
+      })();
+    </script>
+
+    <title>NCSISTEMAS — Transformação digital em Angola</title>
+    <meta
+      name="description"
+      content="NCSISTEMAS — Segurança da informação, cloud, software e operações de TI. Há mais de 10 anos a construir a transformação digital das organizações angolanas."
+    />
+    <meta name="author" content="NCSISTEMAS" />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://ncsistemas.it.ao/" />
+    <link rel="icon" type="image/png" href="/logo.png" />
+    <link rel="apple-touch-icon" href="/logo.png" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="NCSISTEMAS" />
+    <meta property="og:locale" content="pt_AO" />
+    <meta property="og:url" content="https://ncsistemas.it.ao/" />
+    <meta property="og:title" content="NCSISTEMAS — Transformação digital em Angola" />
+    <meta
+      property="og:description"
+      content="Segurança da informação, cloud, software e operações de TI para organizações que não podem falhar."
+    />
+    <meta property="og:image" content="https://ncsistemas.it.ao/og-image.png" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="NCSISTEMAS — Transformação digital em Angola" />
+    <meta
+      name="twitter:description"
+      content="Segurança da informação, cloud, software e operações de TI para organizações que não podem falhar."
+    />
+    <meta name="twitter:image" content="https://ncsistemas.it.ao/og-image.png" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        "name": "NCSISTEMAS",
+        "url": "https://ncsistemas.it.ao/",
+        "logo": "https://ncsistemas.it.ao/og-image.png",
+        "description": "Empresa angolana especializada em transformação digital, segurança da informação, cloud, software e operações de TI.",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Luanda",
+          "addressCountry": "AO"
+        },
+        "contactPoint": {
+          "@type": "ContactPoint",
+          "telephone": "+244-923-000-000",
+          "contactType": "customer service",
+          "email": "info@ncsistemas.ao",
+          "availableLanguage": ["pt"]
+        }
+      }
+    </script>
+  </head>
+
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
