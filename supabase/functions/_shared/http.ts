@@ -10,7 +10,11 @@ const ALLOWED_ORIGINS = (Deno.env.get("ALLOWED_ORIGINS") ?? "*")
 
 export function corsHeaders(origin: string | null): Record<string, string> {
   const wildcard = ALLOWED_ORIGINS.includes("*");
-  const allowed = wildcard ? "*" : ALLOWED_ORIGINS.find((value) => value === origin) ?? ALLOWED_ORIGINS[0] ?? "";
+  
+  // CORREÇÃO: Não usa mais fallback para a primeira origem. 
+  // Se a origem não estiver na lista, retorna vazio e o navegador bloqueia (comportamento correto).
+  const matched = origin ? ALLOWED_ORIGINS.find((value) => value === origin) : null;
+  const allowed = wildcard ? "*" : (matched ?? "");
 
   return {
     "Access-Control-Allow-Origin": allowed,
