@@ -1,34 +1,30 @@
-﻿import { Link } from "react-router-dom";
+import { useRef } from "react";
+import { Link } from "react-router-dom";
 import { ArrowRight, MessageCircle } from "lucide-react";
-import { useReducedMotion } from "framer-motion";
+import { useInView } from "framer-motion";
+import { AmbientVideo } from "@/components/AmbientVideo";
 import { Reveal } from "@/components/Reveal";
 import { site } from "@/data/content";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
 import ctaVideo from "@/assets/hero-video.mp4";
 import ctaPoster from "@/assets/hero-bg.png";
 
 const CTASection = () => {
-  const reduce = useReducedMotion();
+  const surfaceRef = useRef<HTMLDivElement>(null);
+  const isDesktop = useMediaQuery("(min-width: 1024px)");
+  // Only warm the video up when the block is about to be seen.
+  const isNearView = useInView(surfaceRef, { once: true, margin: "300px 0px" });
 
   return (
     <section className="pb-20 md:pb-28">
       <div className="container-page">
         <Reveal className="mt-8 md:mt-12">
-          <div className="surface-ink relative overflow-hidden rounded-[28px] px-6 py-16 md:px-12 md:py-20">
+          <div
+            ref={surfaceRef}
+            className="surface-ink relative overflow-hidden rounded-[28px] px-6 py-16 md:px-12 md:py-20"
+          >
             <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-              {reduce ? (
-                <img src={ctaPoster} alt="" className="absolute inset-0 h-full w-full object-cover" />
-              ) : (
-                <video
-                  className="absolute inset-0 h-full w-full object-cover"
-                  src={ctaVideo}
-                  poster={ctaPoster}
-                  autoPlay
-                  loop
-                  muted
-                  playsInline
-                  preload="metadata"
-                />
-              )}
+              <AmbientVideo src={ctaVideo} poster={ctaPoster} active={isDesktop && isNearView} />
               <div className="absolute inset-0 bg-slate-950/70" />
               <div className="grid-bg-dark absolute inset-0 opacity-30 [mask-image:radial-gradient(ellipse_60%_80%_at_50%_50%,black,transparent)]" />
               <div className="absolute -top-24 left-1/2 h-64 w-[32rem] -translate-x-1/2 rounded-full bg-brand-500/20 blur-[110px]" />
