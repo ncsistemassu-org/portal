@@ -1,7 +1,8 @@
-﻿import { Quote } from "lucide-react";
+import { Quote } from "lucide-react";
 import Layout from "@/components/Layout";
 import { PageMeta } from "@/components/PageMeta";
 import { PageHero } from "@/components/PageHero";
+import { ClientsMosaic } from "@/components/ClientsMosaic";
 import { Reveal } from "@/components/Reveal";
 import SectionHeader from "@/components/SectionHeader";
 import CTASection from "@/components/home/CTASection";
@@ -48,21 +49,7 @@ const Clients = () => {
           />
 
           <Reveal delay={0.1} className="mt-12">
-            <div className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-border bg-border md:grid-cols-3">
-              {clients.map((client) => (
-                <div
-                  key={client.name}
-                  className="flex min-h-[140px] items-center justify-center bg-background px-8 py-8 transition-colors duration-300 hover:bg-muted/60 sm:min-h-[160px]"
-                >
-                  <img
-                    src={client.logo}
-                    alt={`Logótipo ${client.name}`}
-                    className="h-16 w-auto max-w-[180px] object-contain sm:h-20"
-                    loading="lazy"
-                  />
-                </div>
-              ))}
-            </div>
+            <ClientsMosaic items={clients} variant="page" />
           </Reveal>
         </div>
       </section>

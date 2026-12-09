@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { ArrowUpRight, Facebook, Instagram, Linkedin, Mail, MapPin, Phone } from "lucide-react";
 import { Logo } from "@/components/Logo";
 import { navItems, servicesSummary, site } from "@/data/content";
+import { openConsentPreferences } from "@/lib/consent";
 
 const legalLinks = [
   { label: "Política de Privacidade", path: "/privacidade" },
@@ -125,6 +126,13 @@ const Footer = () => {
                 {link.label}
               </Link>
             ))}
+            <button
+              type="button"
+              onClick={() => openConsentPreferences()}
+              className="text-left transition-colors hover:text-white/70"
+            >
+              Preferências de cookies
+            </button>
             <span className="hidden h-3 w-px bg-white/15 md:block" />
             <span>Feito em Angola</span>
           </div>
