@@ -4,6 +4,9 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, ArrowUpRight, Bot, MessageCircle, Send, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { site } from "@/data/content";
+import { isBackendConfigured, streamChatReply } from "@/lib/edge";
+import { hasConsent } from "@/lib/consent";
+import { collectContext, requestGeolocation, trackEvent } from "@/lib/visitor";
 
 interface ChatLink {
   label: string;
@@ -20,6 +23,11 @@ interface ChatMessage {
 }
 
 type BotReply = Omit<ChatMessage, "id" | "role">;
+
+/** Shared motion language: one spring for surfaces, a snappier one for icons. */
+const PANEL_SPRING = { type: "spring", stiffness: 340, damping: 30, mass: 0.85 } as const;
+const BUBBLE_SPRING = { type: "spring", stiffness: 480, damping: 34, mass: 0.7 } as const;
+const ICON_SPRING = { type: "spring", stiffness: 520, damping: 28 } as const;
 
 const welcome: BotReply = {
   text: "Olá! 👋 Sou o assistente virtual da NCSISTEMAS. Posso ajudar com serviços, orçamentos ou contacto. O que precisa?",
@@ -180,16 +188,42 @@ export function ChatAssistant() {
   const reduce = useReducedMotion();
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const launcherRef = useRef<HTMLButtonElement>(null);
   const idRef = useRef(0);
   const timerRef = useRef<number | undefined>(undefined);
+  const wasOpenRef = useRef(false);
+  const frameRef = useRef<number>(0);
+  const abortRef = useRef<AbortController | null>(null);
 
   const nextId = () => `msg-${++idRef.current}`;
 
   useEffect(() => {
     return () => {
       if (timerRef.current) window.clearTimeout(timerRef.current);
+      if (frameRef.current) window.cancelAnimationFrame(frameRef.current);
+      abortRef.current?.abort();
     };
   }, []);
+
+  // Return focus to the launcher when the panel closes (keyboard users).
+  useEffect(() => {
+    if (open) {
+      wasOpenRef.current = true;
+    } else if (wasOpenRef.current) {
+      launcherRef.current?.focus({ preventScroll: true });
+    }
+  }, [open]);
+
+  // Keep the page still behind the panel while it covers the screen on phones.
+  useEffect(() => {
+    if (!open) return;
+    if (window.matchMedia("(min-width: 640px)").matches) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -207,29 +241,105 @@ export function ChatAssistant() {
     return () => window.clearTimeout(timer);
   }, [open]);
 
+  // Opening the widget is a consent-gated event; precise location is only
+  // requested when the visitor explicitly enabled it in the cookie banner.
+  useEffect(() => {
+    if (!open) return;
+    void trackEvent("chat_open", { path: window.location.pathname });
+    if (hasConsent("geolocation")) {
+      void requestGeolocation().then((point) => {
+        if (point) void trackEvent("geo_granted", { ...point });
+      });
+    }
+  }, [open]);
+
   useEffect(() => {
     const el = scrollRef.current;
     if (!el) return;
     el.scrollTo({ top: el.scrollHeight, behavior: reduce ? "auto" : "smooth" });
   }, [messages, typing, reduce]);
 
-  const send = (raw: string) => {
+  const send = async (raw: string, source: "typed" | "quick" = "typed") => {
     const text = raw.trim();
     if (!text || typing) return;
 
-    setInput("");
-    setMessages((prev) => [...prev, { id: nextId(), role: "user", text }]);
-    setTyping(true);
+    const userMessage: ChatMessage = { id: nextId(), role: "user", text };
+    const history = [...messages, userMessage]
+      .filter((message) => message.text.trim().length > 0)
+      .slice(-10)
+      .map((message) => ({
+        role: message.role === "bot" ? ("assistant" as const) : ("user" as const),
+        content: message.text,
+      }));
 
-    if (timerRef.current) window.clearTimeout(timerRef.current);
-    timerRef.current = window.setTimeout(
-      () => {
-        const reply = getReply(text);
-        setMessages((prev) => [...prev, { id: nextId(), role: "bot", ...reply }]);
+    setInput("");
+    setMessages((prev) => [...prev, userMessage]);
+    setTyping(true);
+    void trackEvent("chat_message", { chars: text.length, source });
+
+    if (isBackendConfigured) {
+      const botId = nextId();
+      let streamed = "";
+
+      const flush = () => {
+        frameRef.current = 0;
+        const snapshot = streamed;
+        setMessages((prev) => prev.map((message) => (message.id === botId ? { ...message, text: snapshot } : message)));
+      };
+
+      abortRef.current?.abort();
+      const controller = new AbortController();
+      abortRef.current = controller;
+
+      const result = await streamChatReply(history, {
+        signal: controller.signal,
+        context: collectContext(),
+        onDelta: (delta) => {
+          if (!streamed) {
+            // First token: replace the typing bubble with the real answer.
+            setTyping(false);
+            setMessages((prev) => [...prev, { id: botId, role: "bot", text: delta }]);
+          }
+          streamed += delta;
+          // Coalesce tokens into one paint per frame instead of one per chunk.
+          if (!frameRef.current) frameRef.current = window.requestAnimationFrame(flush);
+        },
+      });
+
+      if (result.ok) {
+        if (!streamed) {
+          setTyping(false);
+          setMessages((prev) => [...prev, { id: botId, role: "bot", ...getReply(text) }]);
+        } else {
+          if (frameRef.current) {
+            window.cancelAnimationFrame(frameRef.current);
+            frameRef.current = 0;
+          }
+          setMessages((prev) =>
+            prev.map((message) => (message.id === botId ? { ...message, text: streamed } : message)),
+          );
+        }
+        return;
+      }
+
+      // A partial answer was already rendered — keep it instead of duplicating.
+      if (streamed) {
+        if (frameRef.current) {
+          window.cancelAnimationFrame(frameRef.current);
+          frameRef.current = 0;
+        }
         setTyping(false);
-      },
-      650 + Math.min(text.length * 8, 500),
-    );
+        return;
+      }
+    }
+
+    // Scripted fallback: the widget stays useful without the backend.
+    setTyping(true);
+    await new Promise<void>((resolve) => {
+      timerRef.current = window.setTimeout(resolve, 650 + Math.min(text.length * 8, 500));
+    });
+    setMessages((prev) => [...prev, { id: nextId(), role: "bot", ...getReply(text) }]);
+    setTyping(false);
   };
 
   const onSubmit = (event: FormEvent) => {
@@ -239,6 +349,24 @@ export function ChatAssistant() {
 
   return (
     <div className="fixed bottom-4 right-4 z-40 flex flex-col items-end gap-3 sm:bottom-6 sm:right-6">
+      {/* Mobile backdrop — the panel reads as a sheet floating over the page */}
+      <AnimatePresence>
+        {open && (
+          <motion.button
+            key="chat-backdrop"
+            type="button"
+            tabIndex={-1}
+            aria-label="Fechar assistente"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: reduce ? 0 : 0.2 }}
+            onClick={() => setOpen(false)}
+            className="fixed inset-0 z-30 cursor-default bg-ink/55 backdrop-blur-[2px] sm:hidden"
+          />
+        )}
+      </AnimatePresence>
+
       <AnimatePresence>
         {open && (
           <motion.div
@@ -246,14 +374,24 @@ export function ChatAssistant() {
             id="chat-assistant"
             role="dialog"
             aria-label="Assistente virtual NCSISTEMAS"
-            initial={reduce ? false : { opacity: 0, y: 14, scale: 0.98 }}
+            initial={reduce ? false : { opacity: 0, y: 26, scale: 0.9 }}
             animate={reduce ? undefined : { opacity: 1, y: 0, scale: 1 }}
-            exit={reduce ? undefined : { opacity: 0, y: 14, scale: 0.98 }}
-            transition={reduce ? { duration: 0 } : { duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-            className="flex h-[560px] max-h-[calc(100svh-7rem)] w-[calc(100vw-2rem)] max-w-[380px] flex-col overflow-hidden rounded-[24px] border border-border bg-background shadow-lift"
+            exit={
+              reduce
+                ? undefined
+                : { opacity: 0, y: 16, scale: 0.96, transition: { duration: 0.16, ease: [0.4, 0, 1, 1] } }
+            }
+            transition={reduce ? { duration: 0 } : PANEL_SPRING}
+            style={{ transformOrigin: "100% 100%" }}
+            className="relative z-40 flex h-[560px] max-h-[calc(100svh-7rem)] w-[calc(100vw-2rem)] max-w-[380px] flex-col overflow-hidden rounded-[26px] border border-border bg-background shadow-lift will-change-transform"
           >
             {/* Header */}
-            <div className="surface-ink relative flex items-center gap-3 border-b border-white/10 px-4 py-3.5">
+            <motion.div
+              initial={reduce ? false : { opacity: 0, y: -8 }}
+              animate={reduce ? undefined : { opacity: 1, y: 0 }}
+              transition={{ delay: reduce ? 0 : 0.06, duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+              className="surface-ink relative flex items-center gap-3 border-b border-white/10 px-4 py-3.5"
+            >
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute -right-6 -top-8 h-24 w-24 rounded-full bg-brand-500/25 blur-2xl"
@@ -279,7 +417,7 @@ export function ChatAssistant() {
               >
                 <X className="h-4 w-4" />
               </button>
-            </div>
+            </motion.div>
 
             {/* Messages */}
             <div
@@ -288,9 +426,16 @@ export function ChatAssistant() {
               aria-live="polite"
               className="flex-1 space-y-3 overflow-y-auto bg-muted/30 px-4 py-4"
             >
-              {messages.map((message) => (
-                <div
+              {messages.map((message, index) => (
+                <motion.div
                   key={message.id}
+                  initial={reduce ? false : { opacity: 0, y: 10, scale: 0.97 }}
+                  animate={reduce ? undefined : { opacity: 1, y: 0, scale: 1 }}
+                  transition={
+                    reduce
+                      ? { duration: 0 }
+                      : { ...BUBBLE_SPRING, delay: index < 6 ? index * 0.04 : 0 }
+                  }
                   className={cn("flex flex-col", message.role === "user" ? "items-end" : "items-start")}
                 >
                   <div
@@ -334,40 +479,72 @@ export function ChatAssistant() {
                   )}
 
                   {message.quickReplies && (
-                    <div className="mt-2.5 flex flex-wrap gap-1.5">
+                    <motion.div
+                      initial={reduce ? false : "hidden"}
+                      animate={reduce ? undefined : "visible"}
+                      variants={{ visible: { transition: { staggerChildren: 0.05, delayChildren: 0.08 } } }}
+                      className="mt-2.5 flex flex-wrap gap-1.5"
+                    >
                       {message.quickReplies.map((reply) => (
-                        <button
+                        <motion.button
                           key={reply}
                           type="button"
-                          onClick={() => send(reply)}
+                          onClick={() => send(reply, "quick")}
                           disabled={typing}
+                          variants={{
+                            hidden: { opacity: 0, y: 6, scale: 0.96 },
+                            visible: { opacity: 1, y: 0, scale: 1 },
+                          }}
+                          transition={reduce ? { duration: 0 } : BUBBLE_SPRING}
                           className="rounded-full border border-border bg-background px-3 py-1.5 text-[12px] font-medium text-foreground transition-colors hover:border-primary/30 hover:bg-brand-50 disabled:opacity-50"
                         >
                           {reply}
-                        </button>
+                        </motion.button>
                       ))}
-                    </div>
+                    </motion.div>
                   )}
-                </div>
+                </motion.div>
               ))}
 
-              {typing && (
-                <div className="flex justify-start">
-                  <div className="flex items-center gap-1 rounded-2xl rounded-tl-md border border-border bg-background px-3.5 py-3">
-                    {[0, 1, 2].map((dot) => (
-                      <span
-                        key={dot}
-                        className="h-1.5 w-1.5 animate-bounce rounded-full bg-muted-foreground/60"
-                        style={{ animationDelay: `${dot * 120}ms` }}
-                      />
-                    ))}
-                  </div>
-                </div>
-              )}
+              <AnimatePresence initial={false}>
+                {typing && (
+                  <motion.div
+                    key="typing"
+                    initial={reduce ? false : { opacity: 0, y: 8, scale: 0.96 }}
+                    animate={reduce ? undefined : { opacity: 1, y: 0, scale: 1 }}
+                    exit={reduce ? undefined : { opacity: 0, scale: 0.96, transition: { duration: 0.12 } }}
+                    transition={reduce ? { duration: 0 } : BUBBLE_SPRING}
+                    className="flex justify-start"
+                  >
+                    <div className="flex items-center gap-1.5 rounded-2xl rounded-tl-md border border-border bg-background px-3.5 py-3">
+                      {[0, 1, 2].map((dot) => (
+                        <motion.span
+                          key={dot}
+                          className="h-1.5 w-1.5 rounded-full bg-muted-foreground/70"
+                          animate={
+                            reduce ? undefined : { y: [0, -3, 0], opacity: [0.4, 1, 0.4], scale: [1, 1.15, 1] }
+                          }
+                          transition={
+                            reduce
+                              ? { duration: 0 }
+                              : { duration: 1.05, repeat: Infinity, ease: "easeInOut", delay: dot * 0.14 }
+                          }
+                        />
+                      ))}
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
 
             {/* Input */}
-            <form onSubmit={onSubmit} className="border-t border-border bg-background p-3">
+            <motion.form
+              onSubmit={onSubmit}
+              initial={reduce ? false : { opacity: 0, y: 10 }}
+              animate={reduce ? undefined : { opacity: 1, y: 0 }}
+              transition={{ delay: reduce ? 0 : 0.1, duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+              className="border-t border-border bg-background p-3"
+            >
               <div className="flex items-end gap-2">
                 <label htmlFor="chat-input" className="sr-only">
                   Escreva a sua mensagem
@@ -394,21 +571,38 @@ export function ChatAssistant() {
               <p className="mt-2 text-center text-[10.5px] text-muted-foreground">
                 Assistente virtual · respostas orientativas
               </p>
-            </form>
+            </motion.form>
           </motion.div>
         )}
       </AnimatePresence>
 
       {/* Launcher */}
-      <button
+      <motion.button
+        ref={launcherRef}
         type="button"
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
         aria-controls="chat-assistant"
         aria-label={open ? "Fechar assistente" : "Abrir assistente de chat"}
-        className="group relative inline-flex h-14 w-14 items-center justify-center gap-2.5 rounded-full bg-primary text-primary-foreground shadow-lift transition-all duration-200 hover:-translate-y-0.5 hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:w-auto sm:justify-start sm:px-5"
+        whileHover={reduce ? undefined : { y: -2 }}
+        whileTap={reduce ? undefined : { scale: 0.95 }}
+        transition={reduce ? { duration: 0 } : ICON_SPRING}
+        className="group relative inline-flex h-14 w-14 items-center justify-center gap-2.5 rounded-full bg-primary text-primary-foreground shadow-lift transition-colors duration-200 hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:w-auto sm:justify-start sm:px-5"
       >
-        {open ? <X className="h-5 w-5" /> : <MessageCircle className="h-5 w-5" />}
+        <span className="relative grid h-5 w-5 place-items-center">
+          <AnimatePresence initial={false} mode="wait">
+            <motion.span
+              key={open ? "close" : "chat"}
+              initial={reduce ? false : { opacity: 0, scale: 0.5, rotate: -60 }}
+              animate={reduce ? undefined : { opacity: 1, scale: 1, rotate: 0 }}
+              exit={reduce ? undefined : { opacity: 0, scale: 0.5, rotate: 60 }}
+              transition={reduce ? { duration: 0 } : ICON_SPRING}
+              className="absolute inset-0 grid place-items-center"
+            >
+              {open ? <X className="h-5 w-5" /> : <MessageCircle className="h-5 w-5" />}
+            </motion.span>
+          </AnimatePresence>
+        </span>
         <span className="hidden text-sm font-semibold sm:inline">{open ? "Fechar" : "Assistente"}</span>
         {!open && (
           <span className="absolute right-0 top-0 flex h-3 w-3 sm:right-1 sm:top-1">
@@ -416,7 +610,7 @@ export function ChatAssistant() {
             <span className="relative inline-flex h-3 w-3 rounded-full border-2 border-primary bg-brand-300" />
           </span>
         )}
-      </button>
+      </motion.button>
     </div>
   );
 }

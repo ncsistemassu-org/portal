@@ -12,6 +12,13 @@ dist
 dist-ssr
 *.local
 
+# Local environment (Supabase keys) — .env* also covers ".env copy" style backups
+.env*
+!.env.example
+
+# Supabase CLI local state (project link, pooler url)
+supabase/.temp/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

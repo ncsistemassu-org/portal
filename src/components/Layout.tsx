@@ -3,9 +3,12 @@ import { useLocation } from "react-router-dom";
 import Navbar from "./Navbar";
 import Footer from "./Footer";
 import { ChatAssistant } from "./ChatAssistant";
+import { ConsentBanner } from "./ConsentBanner";
+import { useVisitorTracking } from "@/hooks/useVisitorTracking";
 
 const Layout = ({ children }: { children: ReactNode }) => {
   const { pathname, hash } = useLocation();
+  useVisitorTracking();
 
   useEffect(() => {
     if (hash) {
@@ -29,6 +32,7 @@ const Layout = ({ children }: { children: ReactNode }) => {
       </main>
       <Footer />
       <ChatAssistant />
+      <ConsentBanner />
     </div>
   );
 };
