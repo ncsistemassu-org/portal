@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 interface PageHeroImage {
@@ -22,6 +22,14 @@ interface PageHeroProps {
  * Pass `image` for a clean two-column hero with a framed visual.
  */
 export function PageHero({ eyebrow, title, description, image, children, className }: PageHeroProps) {
+  const imageRef = useRef<HTMLImageElement>(null);
+  const [imageLoaded, setImageLoaded] = useState(false);
+
+  // A cached image can finish before React attaches `onLoad`; check on mount.
+  useEffect(() => {
+    if (imageRef.current?.complete) setImageLoaded(true);
+  }, [image?.src]);
+
   return (
     <section className={cn("relative overflow-hidden border-b border-border pb-16 pt-32 md:pb-20 md:pt-40", className)}>
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
@@ -56,12 +64,29 @@ export function PageHero({ eyebrow, title, description, image, children, classNa
 
               <figure className="group relative rounded-[28px] bg-gradient-to-br from-white/80 via-border/60 to-brand-500/45 p-px shadow-lift dark:from-white/10 dark:to-brand-500/50">
                 <div className="relative overflow-hidden rounded-[27px] bg-muted">
+                  {/* Placeholder: keeps the frame from reading as "empty" while the
+                      photo decodes on a slow connection. */}
+                  <div
+                    aria-hidden="true"
+                    className={cn(
+                      "pointer-events-none absolute inset-0 z-10 bg-gradient-to-br from-muted via-muted/80 to-brand-500/20 transition-opacity duration-700",
+                      imageLoaded ? "opacity-0" : "animate-pulse opacity-100"
+                    )}
+                  />
+
                   <img
+                    ref={imageRef}
                     src={image.src}
                     alt={image.alt}
-                    className="h-[300px] w-full object-cover transition-transform [transition-duration:1200ms] [transition-timing-function:cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.045] sm:h-[360px] lg:h-[420px]"
+                    className={cn(
+                      "h-[300px] w-full object-cover transition-[transform,opacity] [transition-duration:1200ms] [transition-timing-function:cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.045] sm:h-[360px] lg:h-[420px]",
+                      imageLoaded ? "opacity-100" : "opacity-0"
+                    )}
                     loading="eager"
                     decoding="async"
+                    draggable={false}
+                    onLoad={() => setImageLoaded(true)}
+                    onError={() => setImageLoaded(true)}
                   />
 
                   {/* Colour wash + legibility gradient */}
