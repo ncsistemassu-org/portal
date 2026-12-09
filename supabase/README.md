@@ -121,28 +121,30 @@ Esperado: `{"ok":true,"id":"..."}` no formul√°rio e uma sequ√™ncia de linhas
 
 ---
 
-## InteligÍncia de visitantes (consentida)
+---
 
-### O que È recolhido
+## Intelig√™ncia de visitantes (consentida)
+
+### O que √© recolhido
 
 | Dado | Como | Onde fica |
 |---|---|---|
-| P·ginas e cliques | funÁ„o `visitor` (`page_view`, `cta_click`, Ö) | `visitor_events` |
-| Dispositivo (UA, plataforma, idioma, fuso, ecr„, hash) | browser ? `context.device` | `visitors` |
-| IP | cabeÁalho `x-forwarded-for` no servidor | `visitors.ip` (claro) + `ip_hash` |
-| LocalizaÁ„o aproximada | opcional, `GEO_LOOKUP=on` (ipapi.co) | `visitors.city/country/lat/lng` |
-| LocalizaÁ„o precisa | `navigator.geolocation` apÛs consentimento | `visitors.latitude/longitude/accuracy_m` |
-| Conversa do chat | funÁ„o `chat`, por turno | `chat_messages` com `exchange_id` |
-| Contexto da sess„o de chat | p·gina, dispositivo, geo | `chat_sessions.context` |
+| P√°ginas e cliques | fun√ß√£o `visitor` (`page_view`, `cta_click`, ‚Ä¶) | `visitor_events` |
+| Dispositivo (UA, plataforma, idioma, fuso, ecr√£, hash) | browser ? `context.device` | `visitors` |
+| IP | cabe√ßalho `x-forwarded-for` no servidor | `visitors.ip` (claro) + `ip_hash` |
+| Localiza√ß√£o aproximada | opcional, `GEO_LOOKUP=on` (ipapi.co) | `visitors.city/country/lat/lng` |
+| Localiza√ß√£o precisa | `navigator.geolocation` ap√≥s consentimento | `visitors.latitude/longitude/accuracy_m` |
+| Conversa do chat | fun√ß√£o `chat`, por turno | `chat_messages` com `exchange_id` |
+| Contexto da sess√£o de chat | p√°gina, dispositivo, geo | `chat_sessions.context` |
 
-**MAC address: n„o existe.** Nenhum navegador expıe o MAC ó È um identificador de camada 2, visÌvel apenas para a aplicaÁ„o nativa ou para o router/operador. O campo `visitors.device_hash` È um hash de sinais consentidos e **n„o** È o MAC.
+**MAC address: n√£o existe.** Nenhum navegador exp√µe o MAC ‚Äî √© um identificador de camada 2, vis√≠vel apenas para a aplica√ß√£o nativa ou para o router/operador. O campo `visitors.device_hash` √© um hash de sinais consentidos e **n√£o** √© o MAC.
 
 ### Consentimento
 
-- `ncs_consent` (essencial, 180 dias) guarda a decis„o do visitante.
-- `ncs_vid` (an·lise, 365 dias) sÛ È criado com consentimento; È apagado se o visitante recusar.
-- `ncs_sid` (sess„o) vive em `sessionStorage` e identifica a visita.
-- Sem consentimento de an·lise, as funÁıes respondem `{ ok: true, stored: false }` e n„o gravam nada.
+- `ncs_consent` (essencial, 180 dias) guarda a decis√£o do visitante.
+- `ncs_vid` (an√°lise, 365 dias) s√≥ √© criado com consentimento; √© apagado se o visitante recusar.
+- `ncs_sid` (sess√£o) vive em `sessionStorage` e identifica a visita.
+- Sem consentimento de an√°lise, as fun√ß√µes respondem `{ ok: true, stored: false }` e n√£o gravam nada.
 
 ### Segredos adicionais
 
@@ -150,9 +152,9 @@ Esperado: `{"ok":true,"id":"..."}` no formul√°rio e uma sequ√™ncia de linhas
 supabase secrets set CAPTURE_IP=on GEO_LOOKUP=off CHAT_LOG=on
 ```
 
-- `CAPTURE_IP=on` (por omiss„o): grava o IP em claro. `off` grava apenas o hash.
-- `GEO_LOOKUP=on`: traduz IP ? cidade/paÌs via ipapi.co (envia o IP a terceiros ó declare isso na polÌtica).
-- `CHAT_LOG=off`: deixa de gravar transcriÁıes.
+- `CAPTURE_IP=on` (por omiss√£o): grava o IP em claro. `off` grava apenas o hash.
+- `GEO_LOOKUP=on`: traduz IP ? cidade/pa√≠s via ipapi.co (envia o IP a terceiros ‚Äî declare isso na pol√≠tica).
+- `CHAT_LOG=off`: deixa de gravar transcri√ß√µes.
 
 ### Ordem de deploy (importante)
 
@@ -162,12 +164,12 @@ supabase functions deploy chat   # 2. chat passa a gravar contexto e turnos
 supabase functions deploy visitor
 ```
 
-Se as funÁıes forem publicadas antes da migraÁ„o, o chat continua a responder mas n„o grava contexto (as escritas falham em silÍncio, por desenho).
+Se as fun√ß√µes forem publicadas antes da migra√ß√£o, o chat continua a responder mas n√£o grava contexto (as escritas falham em sil√™ncio, por desenho).
 
 ### Backoffice
 
 ```sql
--- ⁄ltimos visitantes com contagem de eventos e mensagens
+-- √öltimos visitantes com contagem de eventos e mensagens
 select * from public.visitor_overview order by last_seen desc limit 50;
 
 -- Conversa completa de um visitante, em pares A/B/C
@@ -177,16 +179,52 @@ select m.exchange_id, m.role, m.content, m.latency_ms, m.created_at, s.page_path
  where s.visitor_id = 'COLOQUE-O-UUID'
  order by m.created_at;
 
--- RetenÁ„o: anonimizar IPs com mais de 90 dias
+-- Reten√ß√£o: anonimizar IPs com mais de 90 dias
 update public.visitors set ip = null where last_seen < now() - interval '90 days';
 
--- RetenÁ„o: apagar conversas com mais de 12 meses
+-- Reten√ß√£o: apagar conversas com mais de 12 meses
 delete from public.chat_sessions where created_at < now() - interval '12 months';
 ```
 
 ### Estado do deploy
 
-- MigraÁıes `20261209120000` e `20261209143000` aplicadas no projeto (`supabase migration list`).
-- FunÁıes `contact-form`, `chat` e `visitor` publicadas.
-- O banner comeÁa colapsado (sÛ ìAceitar tudoî); a engrenagem revela as opÁıes finas.
-- Ao aceitar, o primeiro `session_start` + `page_view` s„o enviados de imediato ó n„o È preciso navegar.
+- Migra√ß√µes `20261209120000` e `20261209143000` aplicadas no projeto (`supabase migration list`).
+- Fun√ß√µes `contact-form`, `chat` e `visitor` publicadas.
+- O banner come√ßa colapsado (s√≥ ‚ÄúAceitar tudo‚Äù); a engrenagem revela as op√ß√µes finas.
+- Ao aceitar, o primeiro `session_start` + `page_view` s√£o enviados de imediato ‚Äî n√£o √© preciso navegar.
+
+---
+
+## CORS e deploy na Vercel
+
+As tr√™s fun√ß√µes (`contact-form`, `chat`, `visitor`) calculam
+`Access-Control-Allow-Origin` assim:
+
+| `ALLOWED_ORIGINS` | Comportamento |
+|---|---|
+| ausente/vazio | `*` ‚Äî evita que um secret em falta derrube o formul√°rio |
+| `*` | `*` |
+| lista exacta | devolve a origem quando coincide |
+| globs (`https://*.vercel.app`) | devolve a origem quando coincide |
+| origem fora da lista | **sem** header (o browser bloqueia) + log `cors_origin_blocked` |
+
+Uma origem bloqueada nunca recebe um header vazio ‚Äî √© um valor inv√°lido que o
+browser rejeita com "Failed to fetch". Com lista configurada, a pol√≠tica √©
+estrita.
+
+Lista em uso neste projecto:
+
+```
+https://ncsistemas.it.ao,https://www.ncsistemas.it.ao,https://*.vercel.app,http://localhost:8080,http://localhost:4173
+```
+
+### Vercel ‚Äî checklist
+
+1. **Environment Variables** (Production e Preview): `VITE_SUPABASE_URL` e
+   `VITE_SUPABASE_ANON_KEY`. As vari√°veis `VITE_*` s√£o embutidas no build ‚Äî
+   depois de as criar √© preciso **Redeploy sem cache**.
+2. Confirme no browser que um `OPTIONS` para
+   `https://SEU-PROJETO.supabase.co/functions/v1/visitor` devolve `204` com
+   `Access-Control-Allow-Origin`.
+3. Se aparecer "Sem liga√ß√£o ao servidor", a consola do browser mostra a causa
+   real em `[contact-form] pedido falhou`.

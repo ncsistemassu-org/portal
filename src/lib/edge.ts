@@ -86,6 +86,9 @@ export async function submitContact(payload: ContactPayload): Promise<ContactRes
     const data = (await response.json().catch(() => ({}))) as { id?: string };
     return { ok: true, id: data.id };
   } catch (error) {
+    // A CORS block, a DNS failure and an offline network all land here — log the
+    // real cause so it can be diagnosed from the browser console.
+    console.error("[contact-form] pedido falhou", error);
     if (error instanceof DOMException && error.name === "AbortError") {
       return { ok: false, error: "O envio demorou demasiado. Verifique a ligação e tente novamente." };
     }

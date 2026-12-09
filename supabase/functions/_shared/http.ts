@@ -1,28 +1,55 @@
 /**
  * Shared HTTP helpers for the site's Edge Functions.
- * CORS is allow-list based: set ALLOWED_ORIGINS="https://ncsistemas.it.ao,http://localhost:8080".
+ *
+ * CORS policy (strict, with safe defaults):
+ *   - `ALLOWED_ORIGINS` unset/empty → `*` so a missing secret never breaks prod.
+ *   - `*` present → `*`.
+ *   - exact origins or globs (`https://*.vercel.app`) → the request origin is
+ *     echoed back when it matches.
+ *   - no match → the header is **omitted** (never an empty value, which browsers
+ *     reject with a confusing "Failed to fetch").
  */
 
-const ALLOWED_ORIGINS = (Deno.env.get("ALLOWED_ORIGINS") ?? "*")
-  .split(",")
-  .map((value) => value.trim())
+const RAW_ALLOWED = Deno.env.get("ALLOWED_ORIGINS") ?? "";
+
+const ALLOWED_ORIGINS = RAW_ALLOWED.split(",")
+  .map((value) => value.trim().replace(/^["']|["']$/g, ""))
   .filter(Boolean);
 
-export function corsHeaders(origin: string | null): Record<string, string> {
-  const wildcard = ALLOWED_ORIGINS.includes("*");
-  
-  // CORREÇÃO: Não usa mais fallback para a primeira origem. 
-  // Se a origem não estiver na lista, retorna vazio e o navegador bloqueia (comportamento correto).
-  const matched = origin ? ALLOWED_ORIGINS.find((value) => value === origin) : null;
-  const allowed = wildcard ? "*" : (matched ?? "");
+const globToRegExp = (pattern: string): RegExp =>
+  new RegExp(
+    `^${pattern
+      .split("*")
+      .map((part) => part.replace(/[.+?^${}()|[\]\\]/g, "\\$&"))
+      .join("[^/]*")}$`,
+    "i",
+  );
 
-  return {
-    "Access-Control-Allow-Origin": allowed,
+const isAllowed = (origin: string): boolean =>
+  ALLOWED_ORIGINS.some((entry) => (entry.includes("*") ? globToRegExp(entry).test(origin) : entry === origin));
+
+export function corsHeaders(origin: string | null): Record<string, string> {
+  const unrestricted = ALLOWED_ORIGINS.length === 0 || ALLOWED_ORIGINS.includes("*");
+
+  const headers: Record<string, string> = {
     "Access-Control-Allow-Methods": "POST, OPTIONS",
     "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
     "Access-Control-Max-Age": "86400",
     Vary: "Origin",
   };
+
+  if (unrestricted) {
+    headers["Access-Control-Allow-Origin"] = "*";
+    return headers;
+  }
+
+  if (origin && isAllowed(origin)) {
+    headers["Access-Control-Allow-Origin"] = origin;
+  } else {
+    console.warn("cors_origin_blocked", origin ?? "(sem origem)", ALLOWED_ORIGINS.join(","));
+  }
+
+  return headers;
 }
 
 export function jsonResponse(body: unknown, status = 200, origin: string | null = null): Response {
