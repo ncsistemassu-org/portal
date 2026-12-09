@@ -5,7 +5,7 @@ import { AmbientVideo } from "@/components/AmbientVideo";
 import { stats } from "@/data/content";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import heroVideo from "@/assets/hero-video.mp4";
-import heroPoster from "@/assets/hero-bg.png";
+import heroPoster from "@/assets/hero-bg.webp";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 

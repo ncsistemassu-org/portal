@@ -11,6 +11,13 @@ export default defineConfig(({ mode }) => ({
     hmr: {
       overlay: false,
     },
+    watch: {
+      // Tools that save files atomically (editors, sync clients, agent
+      // runtimes) create short-lived *.tmpdir folders inside the project.
+      // Watching them makes chokidar throw EBUSY on Windows when the temp
+      // file disappears mid-scan, which kills the dev server.
+      ignored: ["**/*.tmpdir", "**/*.tmpdir/**", "**/*.tmp"],
+    },
   },
   plugins: [react(), mode === "development" && componentTagger()].filter(Boolean),
   resolve: {

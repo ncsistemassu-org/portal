@@ -6,7 +6,7 @@ import { Reveal } from "@/components/Reveal";
 import SectionHeader from "@/components/SectionHeader";
 import CTASection from "@/components/home/CTASection";
 import { clients, testimonials } from "@/data/content";
-import clientsHero from "@/assets/hero-bg.png";
+import clientsHero from "@/assets/hero-bg.webp";
 
 const initials = (name: string) =>
   name

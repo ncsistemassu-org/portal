@@ -7,7 +7,7 @@ import { Reveal } from "@/components/Reveal";
 import { site } from "@/data/content";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import ctaVideo from "@/assets/hero-video.mp4";
-import ctaPoster from "@/assets/hero-bg.png";
+import ctaPoster from "@/assets/hero-bg.webp";
 
 const CTASection = () => {
   const surfaceRef = useRef<HTMLDivElement>(null);
