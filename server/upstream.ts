@@ -6,14 +6,34 @@
  * bundle. With `/api/*` the browser talks to its own domain: no preflight, no
  * key in the client, and the upstream can be swapped without touching the UI.
  *
- * Server-side env (Vercel → Settings → Environment Variables):
- *   SUPABASE_URL, SUPABASE_ANON_KEY
+ * Server-side env (Vercel → Settings → Environment Variables, scope Production
+ * **e** Preview). `VITE_*` names are accepted as a fallback because the anon key
+ * is public — this keeps deployments working when only the legacy names exist.
  */
 
-const SUPABASE_URL = (process.env.SUPABASE_URL ?? "").replace(/\/+$/, "");
-const SUPABASE_KEY = process.env.SUPABASE_ANON_KEY ?? process.env.SUPABASE_PUBLISHABLE_KEY ?? "";
+const pick = (...names: string[]): string => {
+  for (const name of names) {
+    const value = process.env[name];
+    if (typeof value === "string" && value.trim()) return value.trim();
+  }
+  return "";
+};
+
+export const SUPABASE_URL = pick("SUPABASE_URL", "VITE_SUPABASE_URL").replace(/\/+$/, "");
+export const SUPABASE_KEY = pick("SUPABASE_ANON_KEY", "VITE_SUPABASE_ANON_KEY", "SUPABASE_PUBLISHABLE_KEY", "VITE_SUPABASE_PUBLISHABLE_KEY");
 
 export const backendConfigured = Boolean(SUPABASE_URL && SUPABASE_KEY);
+
+/** Non-secret diagnostics for /api/health. */
+export const configStatus = {
+  configured: backendConfigured,
+  hasUrl: Boolean(SUPABASE_URL),
+  hasKey: Boolean(SUPABASE_KEY),
+  usedViteUrl: !process.env.SUPABASE_URL && Boolean(process.env.VITE_SUPABASE_URL),
+  usedViteKey: !process.env.SUPABASE_ANON_KEY && Boolean(process.env.VITE_SUPABASE_ANON_KEY),
+  deploymentEnv: process.env.VERCEL_ENV ?? process.env.NODE_ENV ?? null,
+  urlHost: SUPABASE_URL ? SUPABASE_URL.replace(/^https?:\/\//, "").split("/")[0] : null,
+};
 
 const json = (body: unknown, status: number) =>
   new Response(JSON.stringify(body), {
@@ -34,7 +54,15 @@ export async function forward(request: Request, path: string): Promise<Response>
   if (request.method !== "POST") return json({ error: "Método não permitido." }, 405);
 
   if (!backendConfigured) {
-    return json({ error: "not_configured", message: "SUPABASE_URL/SUPABASE_ANON_KEY ausentes no servidor." }, 503);
+    console.error("proxy_not_configured", JSON.stringify(configStatus));
+    return json(
+      {
+        error: "not_configured",
+        message: "SUPABASE_URL/SUPABASE_ANON_KEY ausentes no servidor.",
+        diagnostics: configStatus,
+      },
+      503,
+    );
   }
 
   let body: string;

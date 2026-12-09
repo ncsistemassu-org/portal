@@ -1,19 +1,19 @@
-import { backendConfigured } from "../server/upstream";
+import { configStatus } from "../server/upstream";
 
 export const config = { runtime: "edge" };
 
 /**
  * GET /api/health — diagnóstico do proxy.
- * Não expõe valores: apenas diz se as variáveis do servidor existem.
+ * Não expõe valores; diz apenas se as variáveis existem e em que scope corre.
  */
 export default function handler(request: Request): Response {
   const payload = {
-    ok: backendConfigured,
+    ok: configStatus.configured,
     mode: "proxy",
-    backendConfigured,
-    hint: backendConfigured
-      ? "SUPABASE_URL e SUPABASE_ANON_KEY presentes."
-      : "Defina SUPABASE_URL e SUPABASE_ANON_KEY nas Environment Variables da Vercel e faça redeploy.",
+    ...configStatus,
+    hint: configStatus.configured
+      ? "Configurado. Se o formulário falhar, veja os logs da função /api/contact."
+      : "Adicione SUPABASE_URL e SUPABASE_ANON_KEY em Vercel → Settings → Environment Variables (Production e Preview) e faça um novo deploy.",
     timestamp: new Date().toISOString(),
   };
 
@@ -25,7 +25,7 @@ export default function handler(request: Request): Response {
   }
 
   return new Response(JSON.stringify(payload), {
-    status: backendConfigured ? 200 : 503,
+    status: configStatus.configured ? 200 : 503,
     headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" },
   });
 }
