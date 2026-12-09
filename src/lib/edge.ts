@@ -1,20 +1,45 @@
 /**
- * Thin client for the two Supabase Edge Functions used by the site.
+ * Thin client for the site's backend.
  *
- * We deliberately avoid the @supabase/supabase-js SDK here: both endpoints are
- * plain HTTP, so `fetch` keeps the bundle small and avoids pulling the realtime
- * stack into a marketing page. The anon key is public by design — every write
- * happens inside the Edge Function with the service role.
+ * Two transport modes:
+ *   - **proxy** (default on Vercel): same-origin `/api/*`, bridged by the Edge
+ *     Functions in `api/`. No CORS, no keys in the browser bundle.
+ *   - **direct**: the browser calls Supabase `/functions/v1/*` with the public
+ *     anon key (used by local development when `VITE_SUPABASE_*` is set).
+ *
+ * The anon key is public by design — every write happens server-side with the
+ * service role.
  */
 
 const RAW_URL = import.meta.env.VITE_SUPABASE_URL;
 const ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY;
+const RAW_API_BASE = import.meta.env.VITE_API_BASE;
 
 const BASE_URL = RAW_URL?.replace(/\/+$/, "") ?? "";
 const FUNCTIONS_URL = BASE_URL ? `${BASE_URL}/functions/v1` : "";
+const API_BASE = (RAW_API_BASE ?? "").replace(/\/+$/, "");
+const directConfigured = Boolean(FUNCTIONS_URL && ANON_KEY);
+
+/**
+ * `VITE_API_BASE` present (even empty, meaning "same origin") forces the proxy.
+ * Otherwise a production build without Supabase credentials falls back to it.
+ */
+const proxyMode = RAW_API_BASE !== undefined || (import.meta.env.PROD && !directConfigured);
+
+const endpoints = proxyMode
+  ? { contact: `${API_BASE}/api/contact`, chat: `${API_BASE}/api/chat`, visitor: `${API_BASE}/api/visitor` }
+  : {
+      contact: `${FUNCTIONS_URL}/contact-form`,
+      chat: `${FUNCTIONS_URL}/chat`,
+      visitor: `${FUNCTIONS_URL}/visitor`,
+    };
+
+/** Headers that authenticate the direct mode; the proxy adds them server-side. */
+const authHeaders = (): Record<string, string> =>
+  proxyMode || !ANON_KEY ? {} : { Authorization: `Bearer ${ANON_KEY}`, apikey: ANON_KEY };
 
 /** True when the browser has enough configuration to reach the backend. */
-export const isBackendConfigured = Boolean(FUNCTIONS_URL && ANON_KEY);
+export const isBackendConfigured = proxyMode || directConfigured;
 
 export interface ContactPayload {
   name: string;
@@ -57,12 +82,11 @@ export async function submitContact(payload: ContactPayload): Promise<ContactRes
   const timeout = window.setTimeout(() => controller.abort(), CONTACT_TIMEOUT_MS);
 
   try {
-    const response = await fetch(`${FUNCTIONS_URL}/contact-form`, {
+    const response = await fetch(endpoints.contact, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${ANON_KEY}`,
-        apikey: ANON_KEY as string,
+        ...authHeaders(),
       },
       body: JSON.stringify({
         ...payload,
@@ -73,6 +97,12 @@ export async function submitContact(payload: ContactPayload): Promise<ContactRes
     });
 
     if (!response.ok) {
+      if (response.status === 503) {
+        return {
+          ok: false,
+          error: "O envio automático ainda não está configurado no servidor.",
+        };
+      }
       if (response.status === 429) {
         return { ok: false, error: "Demasiados envios seguidos. Tente novamente dentro de um minuto." };
       }
@@ -117,13 +147,12 @@ export async function sendVisitorEvent(payload: VisitorEventPayload): Promise<vo
   if (!isBackendConfigured) return;
 
   try {
-    await fetch(`${FUNCTIONS_URL}/visitor`, {
+    await fetch(endpoints.visitor, {
       method: "POST",
       keepalive: true,
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${ANON_KEY}`,
-        apikey: ANON_KEY as string,
+        ...authHeaders(),
       },
       body: JSON.stringify(payload),
     });
@@ -161,12 +190,11 @@ export async function streamChatReply(
 
   let response: Response;
   try {
-    response = await fetch(`${FUNCTIONS_URL}/chat`, {
+    response = await fetch(endpoints.chat, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${ANON_KEY}`,
-        apikey: ANON_KEY as string,
+        ...authHeaders(),
       },
       body: JSON.stringify({ messages: turns, context }),
       signal,

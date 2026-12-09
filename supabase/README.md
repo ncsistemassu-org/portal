@@ -228,3 +228,48 @@ https://ncsistemas.it.ao,https://www.ncsistemas.it.ao,https://*.vercel.app,http:
    `Access-Control-Allow-Origin`.
 3. Se aparecer "Sem ligação ao servidor", a consola do browser mostra a causa
    real em `[contact-form] pedido falhou`.
+---
+
+## Arquitectura de API: modo directo vs proxy
+
+| Modo | Quando é usado | Caminho | Chaves no browser |
+|---|---|---|---|
+| **Directo** | desenvolvimento local, hosting estático | `https://PROJ.supabase.co/functions/v1/*` | anon (pública) |
+| **Proxy** | Vercel em produção sem `VITE_SUPABASE_*` | `/api/contact`, `/api/chat`, `/api/visitor` | **nenhuma** |
+
+O proxy vive em `api/` (Vercel Edge Functions) e encaminha para as Edge Functions
+do Supabase com `SUPABASE_URL` + `SUPABASE_ANON_KEY` **do servidor**. Vantagens:
+
+- sem CORS (mesma origem);
+- nenhuma chave no bundle;
+- trocar de projecto Supabase não exige rebuild do frontend;
+- o chat mantém o streaming SSE (a resposta é encaminhada em bruto).
+
+### Variáveis na Vercel
+
+| Nome | Onde | Para quê |
+|---|---|---|
+| `SUPABASE_URL` | Environment Variables | proxy |
+| `SUPABASE_ANON_KEY` | Environment Variables | proxy |
+
+Já **não** é necessário `VITE_SUPABASE_URL`/`VITE_SUPABASE_ANON_KEY` em produção.
+Se preferir o modo directo, mantenha as `VITE_*` e faça o rebuild.
+
+### Diagnóstico
+
+```bash
+curl -i https://SEU-DOMINIO/api/health
+# 200 {"ok":true,"backendConfigured":true,...}
+# 503 {"ok":false,...} → faltam variáveis no servidor
+```
+
+### Rotas do site (SPA)
+
+`vercel.json` inclui o rewrite necessário para `/contacto`, `/servicos`, etc.
+Sem ele, um refresh nessas rotas devolve 404 da Vercel.
+
+### Testar localmente
+
+O proxy não corre no `vite dev` (é uma função da Vercel). Para testar o bundle
+de produção com proxy, sirva `dist/` e monte os handlers — foi assim que a
+verificação foi feita nesta sessão.
