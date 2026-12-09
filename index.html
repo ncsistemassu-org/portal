@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#138158" />
+    <meta name="theme-color" content="#002D74" />
 
     <script>
       // Apply the saved / system theme before first paint to avoid a flash.
@@ -17,7 +17,7 @@
           root.style.colorScheme = isDark ? "dark" : "light";
           root.dataset.theme = isDark ? "dark" : "light";
           var meta = document.querySelector('meta[name="theme-color"]');
-          if (meta) meta.setAttribute("content", isDark ? "#0a0e14" : "#138158");
+          if (meta) meta.setAttribute("content", isDark ? "#0a0e14" : "#002D74");
         } catch (error) {
           /* ignore — theme falls back to the system default */
         }

@@ -15,25 +15,25 @@
     --popover: 0 0% 100%;
     --popover-foreground: 222 24% 10%;
 
-    /* Deep emerald — the NCSISTEMAS brand accent */
-    --primary: 158 74% 29%;
+    /* Navy + azure — the NCSISTEMAS brand colours */
+    --primary: 217 100% 23%; /* #002D74 */
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 220 20% 96%;
-    --secondary-foreground: 222 24% 12%;
+    --secondary: 210 28% 96%;
+    --secondary-foreground: 217 60% 12%;
 
-    --muted: 220 20% 96.5%;
-    --muted-foreground: 220 9% 44%;
+    --muted: 210 24% 96.5%;
+    --muted-foreground: 215 14% 42%;
 
-    --accent: 158 48% 95%;
-    --accent-foreground: 158 78% 22%;
+    --accent: 197 100% 95%; /* #00A1E0 tint */
+    --accent-foreground: 217 100% 23%;
 
     --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 220 16% 90%;
-    --input: 220 16% 88%;
-    --ring: 158 74% 29%;
+    --border: 214 20% 90%;
+    --input: 214 20% 88%;
+    --ring: 217 100% 23%;
 
     --radius: 0.85rem;
 
@@ -47,87 +47,87 @@
     --dark-foreground: 210 25% 96%;
 
     --sidebar-background: 0 0% 99%;
-    --sidebar-foreground: 222 20% 20%;
-    --sidebar-primary: 158 74% 29%;
+    --sidebar-foreground: 217 25% 18%;
+    --sidebar-primary: 217 100% 23%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 158 48% 95%;
-    --sidebar-accent-foreground: 158 78% 22%;
-    --sidebar-border: 220 16% 90%;
-    --sidebar-ring: 158 74% 29%;
+    --sidebar-accent: 197 100% 95%;
+    --sidebar-accent-foreground: 217 100% 23%;
+    --sidebar-border: 214 20% 90%;
+    --sidebar-ring: 217 100% 23%;
 
-    /* Brand scale — theme aware */
-    --brand-50: 158 62% 96%;
-    --brand-100: 158 58% 92%;
-    --brand-200: 158 52% 84%;
-    --brand-300: 158 46% 72%;
-    --brand-400: 158 55% 56%;
-    --brand-500: 158 64% 42%;
-    --brand-600: 158 74% 31%;
-    --brand-700: 158 78% 24%;
-    --brand-800: 158 72% 19%;
-    --brand-900: 158 66% 15%;
+    /* Brand scale — theme aware (navy → azure) */
+    --brand-50: 205 100% 97%;
+    --brand-100: 203 96% 93%;
+    --brand-200: 201 92% 86%;
+    --brand-300: 199 88% 74%;
+    --brand-400: 197 100% 56%;
+    --brand-500: 197 100% 44%; /* #00A1E0 */
+    --brand-600: 200 100% 36%;
+    --brand-700: 207 100% 29%;
+    --brand-800: 217 100% 23%; /* #002D74 */
+    --brand-900: 219 100% 16%;
   }
 
   .dark {
     color-scheme: dark;
 
-    --background: 222 34% 6%;
+    --background: 217 36% 6%;
     --foreground: 210 24% 96%;
 
-    --card: 222 30% 9%;
+    --card: 217 30% 9%;
     --card-foreground: 210 24% 96%;
 
-    --popover: 222 30% 9%;
+    --popover: 217 30% 9%;
     --popover-foreground: 210 24% 96%;
 
-    /* Brighter emerald for legibility on dark surfaces; dark ink text on buttons */
-    --primary: 158 64% 45%;
-    --primary-foreground: 162 42% 8%;
+    /* Bright azure for legibility on dark surfaces; navy text on buttons */
+    --primary: 197 100% 50%;
+    --primary-foreground: 217 60% 8%;
 
-    --secondary: 220 18% 16%;
+    --secondary: 217 20% 16%;
     --secondary-foreground: 210 22% 92%;
 
-    --muted: 220 18% 14%;
-    --muted-foreground: 218 12% 64%;
+    --muted: 217 18% 14%;
+    --muted-foreground: 214 14% 66%;
 
-    --accent: 158 34% 16%;
-    --accent-foreground: 158 72% 72%;
+    --accent: 217 45% 16%;
+    --accent-foreground: 197 100% 72%;
 
     --destructive: 0 64% 52%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 220 14% 20%;
-    --input: 220 14% 24%;
-    --ring: 158 64% 45%;
+    --border: 217 16% 20%;
+    --input: 217 16% 24%;
+    --ring: 197 100% 50%;
 
     /* Ink panels lift slightly above the page instead of disappearing */
-    --ink: 222 26% 11%;
+    --ink: 217 28% 11%;
     --ink-foreground: 210 25% 96%;
-    --ink-muted: 218 12% 68%;
+    --ink-muted: 214 12% 68%;
 
-    --dark-bg: 222 34% 6%;
+    --dark-bg: 217 36% 6%;
     --dark-foreground: 210 24% 96%;
 
-    --sidebar-background: 222 30% 9%;
+    --sidebar-background: 217 30% 9%;
     --sidebar-foreground: 210 22% 92%;
-    --sidebar-primary: 158 64% 45%;
-    --sidebar-primary-foreground: 162 42% 8%;
-    --sidebar-accent: 158 34% 16%;
-    --sidebar-accent-foreground: 158 72% 72%;
-    --sidebar-border: 220 14% 20%;
-    --sidebar-ring: 158 64% 45%;
+    --sidebar-primary: 197 100% 50%;
+    --sidebar-primary-foreground: 217 60% 8%;
+    --sidebar-accent: 217 45% 16%;
+    --sidebar-accent-foreground: 197 100% 72%;
+    --sidebar-border: 217 16% 20%;
+    --sidebar-ring: 197 100% 50%;
 
     /* Brand scale inverted for dark: tinted backgrounds stay dark, text gets brighter */
-    --brand-50: 158 42% 13%;
-    --brand-100: 158 42% 17%;
-    --brand-200: 158 40% 24%;
-    --brand-300: 158 44% 36%;
-    --brand-400: 158 54% 56%;
-    --brand-500: 158 62% 46%;
-    --brand-600: 158 70% 54%;
-    --brand-700: 158 76% 64%;
-    --brand-800: 158 70% 74%;
-    --brand-900: 158 60% 84%;
+    --brand-50: 217 60% 12%;
+    --brand-100: 217 58% 16%;
+    --brand-200: 215 50% 24%;
+    --brand-300: 210 70% 38%;
+    --brand-400: 197 100% 56%;
+    --brand-500: 197 100% 50%;
+    --brand-600: 197 100% 62%;
+    --brand-700: 197 100% 72%;
+    --brand-800: 196 100% 82%;
+    --brand-900: 197 100% 90%;
   }
 }
 
@@ -252,7 +252,7 @@
   }
 
   .btn-primary {
-    @apply bg-primary text-primary-foreground shadow-xs hover:bg-primary/90 hover:shadow-glow;
+    @apply bg-primary text-primary-foreground shadow-xs hover:bg-primary/90;
   }
 
   .btn-outline {
@@ -289,39 +289,22 @@
     background-color: hsl(var(--muted) / 0.55);
   }
 
+  /* Brand emphasis as a solid colour — no gradients. */
   .text-gradient {
-    @apply bg-clip-text text-transparent;
-    background-image: linear-gradient(110deg, hsl(158 74% 34%), hsl(158 58% 48%) 55%, hsl(162 66% 38%));
+    color: hsl(var(--primary));
   }
 
   .dark .text-gradient {
-    background-image: linear-gradient(110deg, hsl(158 72% 60%), hsl(160 74% 50%) 55%, hsl(162 68% 58%));
+    color: hsl(var(--brand-400));
   }
 
   .text-gradient-light {
-    @apply bg-clip-text text-transparent;
-    background-image: linear-gradient(110deg, hsl(158 70% 62%), hsl(160 72% 46%));
+    color: hsl(var(--brand-400));
   }
 
-  .grid-bg {
-    background-image: linear-gradient(to right, hsl(var(--border) / 0.55) 1px, transparent 1px),
-      linear-gradient(to bottom, hsl(var(--border) / 0.55) 1px, transparent 1px);
-    background-size: 64px 64px;
-  }
-
-  .grid-bg-dark {
-    background-image: linear-gradient(to right, rgb(255 255 255 / 0.05) 1px, transparent 1px),
-      linear-gradient(to bottom, rgb(255 255 255 / 0.05) 1px, transparent 1px);
-    background-size: 64px 64px;
-  }
-
-  .dot-bg {
-    background-image: radial-gradient(hsl(var(--foreground) / 0.08) 1px, transparent 1px);
-    background-size: 22px 22px;
-  }
-
-  .fade-mask {
-    mask-image: radial-gradient(ellipse 70% 70% at 50% 40%, black 40%, transparent 100%);
+  /* Highlighted hero words stay bright over full-bleed photos. */
+  .hero-overlay .text-gradient {
+    color: hsl(var(--brand-400));
   }
 
   .hairline-grid > * {
@@ -341,7 +324,7 @@
     scrollbar-width: none;
   }
 
-  /* ---------- Animated brand mark ---------- */
+  /* ---------- Brand mark ---------- */
 
   .logo-live {
     position: relative;
@@ -349,96 +332,21 @@
     align-items: center;
   }
 
-  .logo-live__glow {
-    position: absolute;
-    inset: -55%;
-    z-index: 0;
-    border-radius: 9999px;
-    background: radial-gradient(circle at 50% 50%, hsl(var(--brand-400) / 0.55), transparent 62%);
-    filter: blur(16px);
-    pointer-events: none;
-    animation: logo-breathe 6.5s ease-in-out infinite;
-  }
-
-  .logo-live__sheen {
-    position: absolute;
-    inset: 0;
-    z-index: 20;
-    overflow: hidden;
-    pointer-events: none;
-    -webkit-mask-image: url("./assets/logo.png");
-    mask-image: url("./assets/logo.png");
-    -webkit-mask-size: 100% 100%;
-    mask-size: 100% 100%;
-    -webkit-mask-repeat: no-repeat;
-    mask-repeat: no-repeat;
-  }
-
-  .logo-live__sweep {
-    position: absolute;
-    top: -20%;
-    bottom: -20%;
-    left: 0;
-    width: 50%;
-    background: linear-gradient(90deg, transparent, hsl(0 0% 100% / 0.8) 50%, transparent);
-    animation: logo-sweep 6.5s cubic-bezier(0.55, 0, 0.45, 1) infinite;
-  }
-
-  .group:hover .logo-live__glow {
-    opacity: 1;
-    animation-duration: 2.6s;
-  }
-
   /* ---------- Client mosaic ---------- */
 
   .client-cell {
     background-color: hsl(var(--background));
-    background-image: var(--cell-tint, none);
-    box-shadow: inset 0 0 0 1px hsl(var(--brand-400) / 0);
-    transition: box-shadow 0.45s ease, background-color 0.45s ease;
+    transition: background-color 0.3s ease;
   }
 
   .client-cell:hover {
-    box-shadow: inset 0 0 0 1px hsl(var(--brand-400) / 0.28);
-    background-color: hsl(var(--muted) / 0.45);
-  }
-
-  .client-cell__pattern {
-    position: absolute;
-    inset: 0;
-    background-image: radial-gradient(hsl(var(--foreground) / 0.09) 1px, transparent 1px);
-    background-size: 16px 16px;
-    opacity: 0.35;
-    transition: opacity 0.45s ease;
-    pointer-events: none;
-  }
-
-  .client-cell:hover .client-cell__pattern {
-    opacity: 0.6;
-  }
-
-  .client-cell__spot {
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(
-      260px circle at var(--mx, 50%) var(--my, 50%),
-      hsl(var(--brand-400) / 0.22),
-      transparent 62%
-    );
-    opacity: 0;
-    transition: opacity 0.35s ease;
-    pointer-events: none;
-  }
-
-  .client-cell:hover .client-cell__spot {
-    opacity: 1;
+    background-color: hsl(var(--muted) / 0.55);
   }
 
   /* ---------- Map ---------- */
 
   .map-shell {
-    -webkit-mask-image: radial-gradient(ellipse 80% 74% at 50% 46%, black 48%, transparent 100%);
-    mask-image: radial-gradient(ellipse 80% 74% at 50% 46%, black 48%, transparent 100%);
+    position: relative;
   }
 
   .leaflet-container {
@@ -515,31 +423,6 @@
   .map-pin__ring {
     border: 1px solid hsl(var(--brand-400) / 0.7);
     animation: map-pulse 2.6s ease-out infinite;
-  }
-}
-
-@keyframes logo-sweep {
-  0%,
-  8% {
-    transform: translateX(-170%) skewX(-14deg);
-  }
-  42% {
-    transform: translateX(270%) skewX(-14deg);
-  }
-  100% {
-    transform: translateX(270%) skewX(-14deg);
-  }
-}
-
-@keyframes logo-breathe {
-  0%,
-  100% {
-    opacity: 0.35;
-    transform: scale(0.94);
-  }
-  50% {
-    opacity: 0.75;
-    transform: scale(1.06);
   }
 }
 

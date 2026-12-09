@@ -11,9 +11,6 @@ interface LogoProps {
 
 /**
  * NCSISTEMAS brand logo.
- *
- * The mark carries a slow "breathing" glow plus a light sweep masked by the
- * logo itself, so it reads as alive without ever losing brand fidelity.
  */
 export function Logo({ compact = false, className, to = "/" }: LogoProps) {
   return (
@@ -23,7 +20,6 @@ export function Logo({ compact = false, className, to = "/" }: LogoProps) {
       aria-label="NCSISTEMAS — página inicial"
     >
       <span className="logo-live">
-        <span aria-hidden="true" className="logo-live__glow" />
         <img
           src={logo}
           alt="NCSISTEMAS"
@@ -32,9 +28,6 @@ export function Logo({ compact = false, className, to = "/" }: LogoProps) {
             compact ? "h-8" : "h-10",
           )}
         />
-        <span aria-hidden="true" className="logo-live__sheen">
-          <span className="logo-live__sweep" />
-        </span>
       </span>
     </Link>
   );

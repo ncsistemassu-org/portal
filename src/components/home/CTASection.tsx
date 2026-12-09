@@ -26,9 +26,6 @@ const CTASection = () => {
             <div aria-hidden="true" className="pointer-events-none absolute inset-0">
               <AmbientVideo src={ctaVideo} poster={ctaPoster} active={isDesktop && isNearView} />
               <div className="absolute inset-0 bg-slate-950/70" />
-              <div className="grid-bg-dark absolute inset-0 opacity-30 [mask-image:radial-gradient(ellipse_60%_80%_at_50%_50%,black,transparent)]" />
-              <div className="absolute -top-24 left-1/2 h-64 w-[32rem] -translate-x-1/2 rounded-full bg-brand-500/20 blur-[110px]" />
-              <div className="absolute -bottom-32 right-0 h-64 w-64 rounded-full bg-brand-400/10 blur-[90px]" />
             </div>
 
             <div className="relative mx-auto max-w-2xl text-center">

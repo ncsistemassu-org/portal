@@ -30,13 +30,8 @@ const HeroSection = () => {
       <div aria-hidden="true" className="absolute inset-0 -z-10 overflow-hidden bg-ink">
         <AmbientVideo src={heroVideo} poster={heroPoster} active={isDesktop} />
 
-        {/* Legibility overlays — a stronger vertical wash on small screens,
-            a horizontal wash over the empty left column from lg upwards. */}
-        <div className="absolute inset-0 bg-gradient-to-b from-ink via-ink/85 to-ink lg:hidden" />
-        <div className="absolute inset-0 hidden bg-gradient-to-r from-ink via-ink/85 to-ink/35 lg:block" />
-        <div className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-ink/80 to-transparent" />
-        <div className="absolute inset-x-0 bottom-0 h-48 bg-gradient-to-t from-ink/85 to-transparent" />
-        <div className="absolute inset-0 grid-bg-dark opacity-25 [mask-image:linear-gradient(to_bottom,black,transparent_75%)]" />
+        {/* Solid legibility veil — clean, no gradients. */}
+        <div className="absolute inset-0 bg-ink/80" />
       </div>
 
       <div className="container-page relative z-10 w-full py-28">

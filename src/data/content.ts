@@ -64,6 +64,7 @@ export const navItems = [
   { label: "Sobre", path: "/sobre" },
   { label: "Clientes", path: "/clientes" },
   { label: "Blog", path: "/blog" },
+  { label: "Contacto", path: "/contacto" },
 ];
 
 export const stats = [

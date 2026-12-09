@@ -8,16 +8,17 @@ import CTASection from "@/components/home/CTASection";
 import { blogCategories, posts } from "@/data/content";
 import { cn } from "@/lib/utils";
 import blogHero from "@/assets/differentials-dev.jpg";
+import servicesTeam from "@/assets/services-team.jpg";
+import aboutTeam from "@/assets/about-team.jpg";
 
 function PostCover({ category, featured = false }: { category: string; featured?: boolean }) {
   return (
     <div
       className={cn(
-        "relative overflow-hidden border-b border-border bg-gradient-to-br from-brand-50/90 via-background to-muted",
+        "relative overflow-hidden border-b border-border bg-brand-50",
         featured ? "min-h-[220px] lg:min-h-full lg:border-b-0 lg:border-r" : "h-44",
       )}
     >
-      <div className="absolute inset-0 grid-bg opacity-50" aria-hidden="true" />
       <div className="absolute -right-8 -top-10 h-36 w-36 rounded-full border border-brand-200/70" aria-hidden="true" />
       <div className="absolute -right-2 -top-4 h-20 w-20 rounded-full border border-brand-200/70" aria-hidden="true" />
       <div className="absolute bottom-8 right-10 h-3 w-3 rounded-full bg-primary" aria-hidden="true" />
@@ -48,11 +49,23 @@ const Blog = () => {
           </>
         }
         description="Perspectivas práticas sobre segurança, cloud, engenharia e transformação digital — escritas por quem implementa no terreno."
-        image={{
-          src: blogHero,
-          alt: "Profissional de engenharia a trabalhar em código",
-          caption: "Insights do terreno",
-        }}
+        images={[
+          {
+            src: blogHero,
+            alt: "Profissional de engenharia a trabalhar em código",
+            caption: "Insights do terreno",
+          },
+          {
+            src: servicesTeam,
+            alt: "Equipa da NCSISTEMAS a colaborar num projecto",
+            caption: "Engenharia aplicada",
+          },
+          {
+            src: aboutTeam,
+            alt: "Equipa da NCSISTEMAS reunida em Luanda",
+            caption: "Conhecimento local",
+          },
+        ]}
       />
 
       {/* Categories */}

@@ -6,12 +6,6 @@ import { pillars } from "@/data/content";
 const ServicesSection = () => {
   return (
     <section className="section surface-subtle relative overflow-hidden border-y border-border">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-        <div className="grid-bg absolute inset-0 opacity-60 [mask-image:radial-gradient(ellipse_70%_70%_at_50%_30%,black,transparent)]" />
-        <div className="absolute -top-24 right-0 h-72 w-72 rounded-full bg-brand-500/10 blur-[120px]" />
-        <div className="absolute bottom-0 left-1/4 h-56 w-56 rounded-full bg-brand-400/10 blur-[100px]" />
-      </div>
-
       <div className="container-page relative">
         <div className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
           <Reveal className="max-w-2xl">
@@ -40,18 +34,10 @@ const ServicesSection = () => {
             <Reveal key={pillar.id} delay={index * 0.06} y={16} className="h-full">
               <Link
                 to={`/servicos#${pillar.id}`}
-                className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-background/80 transition-all duration-300 hover:-translate-y-1 hover:border-brand-200 hover:shadow-[0_0_0_1px_rgba(19,129,88,0.12),0_24px_60px_-24px_rgba(19,129,88,0.4)]"
+                className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-background/80 transition-all duration-300 hover:-translate-y-1 hover:border-brand-200 hover:shadow-soft"
               >
                 {/* Illustration panel */}
                 <div className="relative flex h-[132px] items-center justify-center overflow-hidden border-b border-border bg-ink">
-                  <div
-                    aria-hidden="true"
-                    className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(46,230,160,0.16),transparent_65%)]"
-                  />
-                  <div
-                    aria-hidden="true"
-                    className="absolute inset-0 opacity-[0.14] [background-image:linear-gradient(to_right,white_1px,transparent_1px),linear-gradient(to_bottom,white_1px,transparent_1px)] [background-size:26px_26px] [mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)]"
-                  />
                   <span className="relative grid h-14 w-14 place-items-center rounded-2xl border border-white/10 bg-white/[0.04] text-brand-400 ring-1 ring-white/5 transition-transform duration-500 group-hover:scale-[1.06]">
                     <pillar.icon className="h-6 w-6" />
                   </span>

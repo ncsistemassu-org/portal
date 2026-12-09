@@ -18,14 +18,8 @@ const socialLinks = [
 const Footer = () => {
   return (
     <footer className="surface-ink relative overflow-hidden">
-      {/* Ambient detail */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-        <div className="grid-bg-dark absolute inset-0 opacity-[0.35] [mask-image:radial-gradient(ellipse_70%_60%_at_50%_0%,black,transparent)]" />
-        <div className="absolute -top-32 left-1/2 h-72 w-[36rem] -translate-x-1/2 rounded-full bg-brand-500/20 blur-[120px]" />
-      </div>
-
       <div className="container-page relative">
-        <div className="grid gap-12 py-16 md:py-20 lg:grid-cols-[1.5fr_1fr_1fr_1.1fr]">
+        <div className="grid gap-12 py-16 md:py-20 lg:grid-cols-[1.4fr_0.9fr_1.3fr_1.1fr]">
           {/* Brand */}
           <div className="max-w-sm">
             <Logo inverted />
@@ -60,11 +54,6 @@ const Footer = () => {
                   </Link>
                 </li>
               ))}
-              <li>
-                <Link to="/contacto" className="text-white/65 transition-colors hover:text-white">
-                  Contacto
-                </Link>
-              </li>
             </ul>
           </nav>
 
@@ -76,7 +65,7 @@ const Footer = () => {
                 <li key={pillar.id}>
                   <Link
                     to={`/servicos#${pillar.id}`}
-                    className="inline-flex items-baseline gap-2 text-white/65 transition-colors hover:text-white"
+                    className="inline-flex items-baseline gap-2 text-white/65 transition-colors hover:text-white xl:whitespace-nowrap"
                   >
                     <span className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-brand-400/70">
                       {pillar.label}

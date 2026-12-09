@@ -11,6 +11,9 @@ import { CONTACT_LIMITS, validateContact, type ContactErrors, type ContactValues
 import { submitContact } from "@/lib/edge";
 import { trackEvent } from "@/lib/visitor";
 import { cn } from "@/lib/utils";
+import heroBg from "@/assets/hero-bg.webp";
+import aboutTeam from "@/assets/about-team.jpg";
+import servicesTeam from "@/assets/services-team.jpg";
 
 const channels = [
   { icon: Mail, label: "Email", value: site.email, href: `mailto:${site.email}` },
@@ -142,6 +145,23 @@ const Contact = () => {
           </>
         }
         description="Conte-nos o que precisa. Respondemos com uma abordagem clara, sem compromisso e orientada a resultados."
+        images={[
+          {
+            src: heroBg,
+            alt: "Infraestrutura tecnológica da NCSISTEMAS",
+            caption: "Estamos em Luanda",
+          },
+          {
+            src: aboutTeam,
+            alt: "Equipa da NCSISTEMAS reunida em Luanda",
+            caption: "Fale com a nossa equipa",
+          },
+          {
+            src: servicesTeam,
+            alt: "Equipa da NCSISTEMAS a trabalhar num projecto",
+            caption: "Prontos para o seu projecto",
+          },
+        ]}
       />
 
       <section className="section">
@@ -484,22 +504,13 @@ const Contact = () => {
         </div>
       </section>
 
-      {/* Location — full-bleed, frameless map that melts into the page */}
+      {/* Location — clean framed map */}
       <section className="relative pb-20 md:pb-24" aria-label="Localização da NCSISTEMAS">
-        <div className="relative h-[50vh] min-h-[340px] md:h-[540px]">
-          <MapLuanda className="absolute inset-0" />
-          {/* Edge washes: the map dissolves into the page instead of ending in a frame */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 z-10 h-28 bg-gradient-to-b from-background via-background/70 to-transparent"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-32 bg-gradient-to-t from-background via-background/70 to-transparent"
-          />
-        </div>
         <div className="container-page">
-          <p className="mt-2 text-center text-xs text-muted-foreground">
+          <div className="relative h-[50vh] min-h-[340px] overflow-hidden rounded-2xl border border-border md:h-[540px]">
+            <MapLuanda className="absolute inset-0" />
+          </div>
+          <p className="mt-3 text-center text-xs text-muted-foreground">
             Arraste para explorar — o mapa continua em todas as direcções.
           </p>
           <p

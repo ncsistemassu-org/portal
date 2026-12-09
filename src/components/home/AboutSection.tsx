@@ -23,7 +23,6 @@ const AboutSection = () => {
                   className="h-[340px] w-full object-cover sm:h-[420px]"
                   loading="lazy"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-ink/45 via-transparent to-transparent" />
               </div>
 
               <div className="absolute -bottom-6 left-5 right-5 rounded-2xl border border-border bg-background/95 p-5 shadow-lift backdrop-blur sm:left-8 sm:right-auto sm:max-w-[16rem]">

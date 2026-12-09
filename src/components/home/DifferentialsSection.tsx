@@ -6,11 +6,6 @@ import { differentials } from "@/data/content";
 const DifferentialsSection = () => {
   return (
     <section className="surface-ink relative overflow-hidden section">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-        <div className="grid-bg-dark absolute inset-0 opacity-[0.4] [mask-image:radial-gradient(ellipse_70%_70%_at_50%_0%,black,transparent)]" />
-        <div className="absolute -top-24 right-0 h-80 w-80 rounded-full bg-brand-500/20 blur-[110px]" />
-      </div>
-
       <div className="container-page relative">
         <div className="grid gap-12 lg:grid-cols-[0.9fr_1.4fr] lg:gap-16">
           <Reveal className="max-w-md lg:sticky lg:top-28 lg:self-start">

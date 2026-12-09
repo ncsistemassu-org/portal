@@ -7,6 +7,8 @@ import { Reveal } from "@/components/Reveal";
 import CTASection from "@/components/home/CTASection";
 import { pillars } from "@/data/content";
 import servicesTeam from "@/assets/services-team.jpg";
+import differentialsDev from "@/assets/differentials-dev.jpg";
+import heroBg from "@/assets/hero-bg.webp";
 
 const Services = () => {
   return (
@@ -24,20 +26,32 @@ const Services = () => {
           </>
         }
         description="Software, NOC, SOC e infraestrutura. Cada pilar cobre uma parte do ciclo de vida da sua tecnologia — e os quatro funcionam como um só."
-        image={{
-          src: servicesTeam,
-          alt: "Equipa da NCSISTEMAS a trabalhar em soluções tecnológicas",
-          caption: "Do código à operação",
-        }}
+        images={[
+          {
+            src: servicesTeam,
+            alt: "Equipa da NCSISTEMAS a trabalhar em soluções tecnológicas",
+            caption: "Do código à operação",
+          },
+          {
+            src: differentialsDev,
+            alt: "Engenheiro a trabalhar em código",
+            caption: "Engenharia no terreno",
+          },
+          {
+            src: heroBg,
+            alt: "Infraestrutura tecnológica da NCSISTEMAS",
+            caption: "Infraestrutura crítica",
+          },
+        ]}
       >
         <nav aria-label="Pilares de serviço" className="flex flex-wrap gap-2">
           {pillars.map((pillar) => (
             <a
               key={pillar.id}
               href={`#${pillar.id}`}
-              className="inline-flex items-center gap-2 rounded-full border border-border bg-background/80 px-3.5 py-1.5 text-[12.5px] font-medium text-muted-foreground transition-colors hover:border-foreground/20 hover:text-foreground"
+              className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-[12px] font-medium text-white/75 backdrop-blur transition-colors hover:border-white/30 hover:bg-white/15 hover:text-white sm:px-3.5 sm:text-[12.5px]"
             >
-              <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground/60">
+              <span className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-white/50 sm:text-[10px]">
                 {pillar.label}
               </span>
               {pillar.title}

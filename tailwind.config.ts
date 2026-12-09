@@ -93,7 +93,6 @@ export default {
         xs: "0 1px 2px 0 rgb(16 24 40 / 0.04)",
         soft: "0 1px 3px 0 rgb(16 24 40 / 0.06), 0 1px 2px -1px rgb(16 24 40 / 0.04)",
         lift: "0 24px 60px -24px rgb(16 24 40 / 0.22), 0 8px 24px -12px rgb(16 24 40 / 0.12)",
-        glow: "0 0 0 1px hsl(158 74% 31% / 0.08), 0 24px 70px -30px hsl(158 74% 31% / 0.45)",
       },
       keyframes: {
         "accordion-down": {

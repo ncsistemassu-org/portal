@@ -8,6 +8,7 @@ import CTASection from "@/components/home/CTASection";
 import { stats, values } from "@/data/content";
 import aboutTeam from "@/assets/about-team.jpg";
 import servicesTeam from "@/assets/services-team.jpg";
+import heroBg from "@/assets/hero-bg.webp";
 
 const processSteps = [
   {
@@ -44,11 +45,23 @@ const About = () => {
           </>
         }
         description="Somos uma equipa angolana que combina conhecimento profundo do contexto local com os padrões internacionais de engenharia e segurança."
-        image={{
-          src: aboutTeam,
-          alt: "Equipa da NCSISTEMAS reunida em Luanda",
-          caption: "Luanda, Angola",
-        }}
+        images={[
+          {
+            src: aboutTeam,
+            alt: "Equipa da NCSISTEMAS reunida em Luanda",
+            caption: "Luanda, Angola",
+          },
+          {
+            src: servicesTeam,
+            alt: "Equipa da NCSISTEMAS a colaborar num projecto",
+            caption: "Trabalho em equipa",
+          },
+          {
+            src: heroBg,
+            alt: "Infraestrutura tecnológica da NCSISTEMAS",
+            caption: "Tecnologia com raízes locais",
+          },
+        ]}
       />
 
       {/* Story */}
@@ -87,7 +100,6 @@ const About = () => {
                   className="h-[360px] w-full object-cover sm:h-[440px]"
                   loading="lazy"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-ink/50 via-transparent to-transparent" />
                 <div className="absolute bottom-5 left-5 rounded-xl border border-white/15 bg-ink/60 px-4 py-3 backdrop-blur">
                   <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-white/50">Sede</p>
                   <p className="mt-0.5 text-sm font-semibold text-white">Luanda, Angola</p>

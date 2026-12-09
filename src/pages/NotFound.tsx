@@ -15,11 +15,6 @@ const NotFound = () => {
     <Layout>
       <PageMeta title="Página não encontrada" description="O endereço que procura não existe ou foi movido." />
       <section className="relative flex min-h-[72vh] items-center overflow-hidden pb-24 pt-32">
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
-          <div className="absolute inset-0 grid-bg opacity-60 [mask-image:radial-gradient(ellipse_65%_65%_at_50%_40%,black,transparent)]" />
-          <div className="absolute left-1/2 top-1/3 h-72 w-72 -translate-x-1/2 rounded-full bg-brand-500/10 blur-[110px]" />
-        </div>
-
         <div className="container-page text-center">
           <span className="eyebrow">
             <span className="eyebrow-dot" />

@@ -8,6 +8,8 @@ import SectionHeader from "@/components/SectionHeader";
 import CTASection from "@/components/home/CTASection";
 import { clients, testimonials } from "@/data/content";
 import clientsHero from "@/assets/hero-bg.webp";
+import aboutTeam from "@/assets/about-team.jpg";
+import servicesTeam from "@/assets/services-team.jpg";
 
 const initials = (name: string) =>
   name
@@ -32,11 +34,23 @@ const Clients = () => {
           </>
         }
         description="Trabalhamos com organizações de diferentes dimensões e sectores, unidas pela exigência de tecnologia segura, estável e bem executada."
-        image={{
-          src: clientsHero,
-          alt: "Representação abstracta de infraestrutura tecnológica",
-          caption: "Parcerias de confiança",
-        }}
+        images={[
+          {
+            src: clientsHero,
+            alt: "Representação abstracta de infraestrutura tecnológica",
+            caption: "Parcerias de confiança",
+          },
+          {
+            src: aboutTeam,
+            alt: "Equipa da NCSISTEMAS reunida em Luanda",
+            caption: "Equipa próxima do cliente",
+          },
+          {
+            src: servicesTeam,
+            alt: "Equipa da NCSISTEMAS a trabalhar num projecto",
+            caption: "Resultados no terreno",
+          },
+        ]}
       />
 
       {/* Client grid */}

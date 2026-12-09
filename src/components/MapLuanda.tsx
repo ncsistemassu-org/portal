@@ -148,7 +148,7 @@ export function MapLuanda({ className }: { className?: string }) {
       </div>
 
       {failed && (
-        <div className="absolute inset-0 grid place-items-center bg-[radial-gradient(ellipse_at_center,hsl(var(--brand-500)/0.18),transparent_70%)]">
+        <div className="absolute inset-0 grid place-items-center bg-muted">
           <a
             href={MAP_LINK}
             target="_blank"

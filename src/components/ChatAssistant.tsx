@@ -392,10 +392,6 @@ export function ChatAssistant() {
               transition={{ delay: reduce ? 0 : 0.06, duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
               className="surface-ink relative flex items-center gap-3 border-b border-white/10 px-4 py-3.5"
             >
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -right-6 -top-8 h-24 w-24 rounded-full bg-brand-500/25 blur-2xl"
-              />
               <span className="relative grid h-9 w-9 place-items-center rounded-xl bg-brand-500/15 text-brand-400 ring-1 ring-white/10">
                 <Bot className="h-5 w-5" />
               </span>
