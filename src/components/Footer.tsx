@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { ArrowUpRight, Facebook, Instagram, Linkedin, Mail, MapPin, Phone } from "lucide-react";
 import { Logo } from "@/components/Logo";
-import { navItems, servicesSummary, site } from "@/data/content";
+import { navItems, pillars, site } from "@/data/content";
 import { openConsentPreferences } from "@/lib/consent";
 
 const legalLinks = [
@@ -72,10 +72,16 @@ const Footer = () => {
           <div>
             <h3 className="text-[13px] font-semibold uppercase tracking-[0.14em] text-white/50">Serviços</h3>
             <ul className="mt-4 space-y-3 text-sm">
-              {servicesSummary.map((service) => (
-                <li key={service.title}>
-                  <Link to="/servicos" className="text-white/65 transition-colors hover:text-white">
-                    {service.title}
+              {pillars.map((pillar) => (
+                <li key={pillar.id}>
+                  <Link
+                    to={`/servicos#${pillar.id}`}
+                    className="inline-flex items-baseline gap-2 text-white/65 transition-colors hover:text-white"
+                  >
+                    <span className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-brand-400/70">
+                      {pillar.label}
+                    </span>
+                    {pillar.title}
                   </Link>
                 </li>
               ))}

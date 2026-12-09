@@ -9,7 +9,7 @@ import heroPoster from "@/assets/hero-bg.webp";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
-const highlights = ["Segurança gerida", "Cloud & infraestrutura", "Software à medida"];
+const highlights = ["SOC 24/7", "NOC & redes", "Software à medida"];
 
 const HeroSection = () => {
   const reduce = useReducedMotion();
@@ -55,8 +55,8 @@ const HeroSection = () => {
             {...motionProps(0.16)}
             className="mt-6 max-w-xl text-base leading-relaxed text-white/75 sm:text-[1.0625rem]"
           >
-            Segurança da informação, cloud, software e operações de TI para organizações que não podem falhar. Há
-            mais de 10 anos a construir tecnologia em Angola.
+            Software, NOC, SOC e infraestrutura de TI para organizações que não podem falhar. Há mais de 10 anos a
+            construir tecnologia em Angola.
           </motion.p>
 
           <motion.div {...motionProps(0.24)} className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">

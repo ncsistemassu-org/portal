@@ -12,7 +12,7 @@ const Index = () => {
     <Layout>
       <PageMeta
         title="NCSISTEMAS — Transformação digital em Angola"
-        description="Segurança da informação, cloud, software e operações de TI. Há mais de 10 anos a construir a transformação digital das organizações angolanas."
+        description="Software, NOC, SOC e infraestrutura de TI. Há mais de 10 anos a construir a tecnologia que move as organizações angolanas."
       />
       <HeroSection />
       <AboutSection />

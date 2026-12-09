@@ -98,16 +98,16 @@ function getReply(raw: string): BotReply {
 
   if (has("seguranca", "pentest", "auditoria", "iso", "gdpr", "lgpd", "risco", "incidente")) {
     return {
-      text: "Na Segurança da Informação fazemos auditoria e compliance (ISO 27001, GDPR/LGPD), pentest, gestão de riscos, resposta a incidentes e formação.",
-      links: [{ label: "Detalhes de Segurança", to: "/servicos#servico-1" }],
+      text: "No nosso SOC — Centro de Operações de Segurança — fazemos auditoria e compliance (ISO 27001, GDPR/LGPD), pentest, gestão de riscos, resposta a incidentes e formação.",
+      links: [{ label: "SOC & segurança", to: "/servicos#soc" }],
       quickReplies: ["Ver serviços", "Pedir orçamento"],
     };
   }
 
   if (has("cloud", "nuvem", "infra", "kubernetes", "docker", "aws", "azure", "servidor", "data center")) {
     return {
-      text: "Ajudamos na migração para a nuvem (AWS, Azure, Google Cloud), modernização de sistemas legados, automação, data centers, Docker/Kubernetes e recuperação de desastres.",
-      links: [{ label: "Infraestrutura & Cloud", to: "/servicos#servico-3" }],
+      text: "Na Infraestrutura de TI tratamos da migração para a nuvem (AWS, Azure, Google Cloud), data centers, Docker/Kubernetes, modernização de sistemas legados, backup e recuperação de desastres.",
+      links: [{ label: "Infraestrutura de TI", to: "/servicos#infraestrutura" }],
       quickReplies: ["Ver serviços", "Pedir orçamento"],
     };
   }
@@ -115,7 +115,7 @@ function getReply(raw: string): BotReply {
   if (has("software", "devops", "aplicacao", "website", "microsservico", "api", "programacao")) {
     return {
       text: "Desenvolvemos software à medida com práticas DevOps: microsserviços, serverless, CI/CD, Scrum/Kanban e revisão de código.",
-      links: [{ label: "Software & DevOps", to: "/servicos#servico-4" }],
+      links: [{ label: "Desenvolvimento de Software", to: "/servicos#software" }],
       quickReplies: ["Ver serviços", "Pedir orçamento"],
     };
   }
@@ -123,14 +123,14 @@ function getReply(raw: string): BotReply {
   if (hasWord("ux", "ui", "design")) {
     return {
       text: "Fazemos pesquisa de utilizadores, prototipagem, testes de usabilidade e design acessível para produtos digitais.",
-      links: [{ label: "UX/UI & Design", to: "/servicos#servico-5" }],
+      links: [{ label: "Software & design", to: "/servicos#software" }],
     };
   }
 
   if (has("monitorizacao", "monitoramento", "suporte", "itsm", "itil", "zabbix", "grafana", "24/7")) {
     return {
-      text: "Monitorizamos a sua infraestrutura 24/7 com Zabbix, Grafana e Dynatrace, com ServiceDesk, alertas automáticos e práticas ITIL.",
-      links: [{ label: "Monitorização & ITSM", to: "/servicos#servico-6" }],
+      text: "No NOC — Centro de Operações de Rede — monitorizamos a sua infraestrutura 24/7 com Zabbix, Grafana e Dynatrace, com ServiceDesk, alertas automáticos e práticas ITIL.",
+      links: [{ label: "NOC & monitorização", to: "/servicos#noc" }],
     };
   }
 
@@ -143,7 +143,7 @@ function getReply(raw: string): BotReply {
 
   if (has("sobre", "empresa", "quem", "historia", "experiencia")) {
     return {
-      text: "A NCSISTEMAS é uma empresa angolana com mais de 10 anos de experiência em segurança, cloud, software e transformação digital.",
+      text: "A NCSISTEMAS é uma empresa angolana com mais de 10 anos de experiência, organizada em quatro pilares: software, NOC, SOC e infraestrutura de TI.",
       links: [{ label: "Sobre nós", to: "/sobre" }],
     };
   }
@@ -157,9 +157,9 @@ function getReply(raw: string): BotReply {
 
   if (has("servico", "servicos", "solucao", "solucoes", "oferecem", "fazem")) {
     return {
-      text: "Trabalhamos em seis áreas: Segurança da Informação, Transformação Digital, Infraestrutura & Cloud, Software & DevOps, UX/UI e Monitorização & ITSM. Quer explorar alguma em detalhe?",
-      links: [{ label: "Ver todos os serviços", to: "/servicos" }],
-      quickReplies: ["Segurança", "Cloud", "Software", "Falar com humano"],
+      text: "Trabalhamos em quatro pilares: Desenvolvimento de Software, NOC (operações de rede), SOC (operações de segurança) e Infraestrutura de TI. Quer explorar algum em detalhe?",
+      links: [{ label: "Ver os quatro pilares", to: "/servicos" }],
+      quickReplies: ["SOC", "NOC", "Software", "Falar com humano"],
     };
   }
 

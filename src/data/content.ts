@@ -1,9 +1,8 @@
-﻿import {
+import {
   Shield,
   Cloud,
   Server,
   Code,
-  Palette,
   BarChart3,
   AlertTriangle,
   Search,
@@ -17,12 +16,10 @@
   RotateCcw,
   Layers,
   GitBranch,
-  Workflow,
   FileSearch,
   Users,
   PenTool,
   TestTube,
-  Accessibility,
   Terminal,
   Headphones,
   Bell,
@@ -48,7 +45,7 @@ export const site = {
   legalName: "NCSISTEMAS — Tecnologias de Informação",
   tagline: "Transformação digital com padrão global.",
   description:
-    "A NCSISTEMAS é uma empresa angolana especializada em segurança da informação, cloud, software e transformação digital. Há mais de 10 anos a construir a tecnologia que move organizações em Angola.",
+    "A NCSISTEMAS é uma empresa angolana especializada em desenvolvimento de software, operações de rede (NOC), operações de segurança (SOC) e infraestrutura de TI. Há mais de 10 anos a construir a tecnologia que move organizações em Angola.",
   email: "info@ncsistemas.ao",
   phone: "+244 923 000 000",
   phoneHref: "tel:+244923000000",
@@ -76,115 +73,80 @@ export const stats = [
   { value: "99%", label: "Satisfação" },
 ];
 
-export const servicesSummary = [
-  {
-    icon: Shield,
-    title: "Segurança da Informação",
-    desc: "Auditoria, compliance, pentest e gestão de riscos para proteger o seu negócio.",
-  },
-  {
-    icon: Cloud,
-    title: "Transformação Digital",
-    desc: "Migração para a nuvem, automação com RPA/BPM, IA e Machine Learning.",
-  },
-  {
-    icon: Server,
-    title: "Infraestrutura & Cloud",
-    desc: "Arquitectura de redes, data centers, Docker, Kubernetes e recuperação de desastres.",
-  },
-  {
-    icon: Code,
-    title: "Desenvolvimento & DevOps",
-    desc: "Microsserviços, serverless, CI/CD, Scrum e code review com SonarQube.",
-  },
-  {
-    icon: Palette,
-    title: "UX/UI & Design Thinking",
-    desc: "Pesquisa de utilizadores, prototipagem, testes de usabilidade e acessibilidade.",
-  },
-  {
-    icon: BarChart3,
-    title: "Monitorização & ITSM",
-    desc: "Zabbix, Grafana, Dynatrace, ServiceDesk, JIRA e integração ITIL.",
-  },
-];
-
-export interface ServiceCategory {
+export interface ServicePillar {
+  id: string;
+  label: string;
   icon: LucideIcon;
   title: string;
   description: string;
+  /** One-line promise used on home cards. */
+  summary: string;
   items: { icon: LucideIcon; title: string; desc: string }[];
 }
 
-export const serviceCategories: ServiceCategory[] = [
+export const pillars: ServicePillar[] = [
   {
-    icon: Shield,
-    title: "Segurança da Informação",
-    description: "Protecção completa para os activos digitais da sua organização.",
-    items: [
-      { icon: FileSearch, title: "Auditoria e Compliance", desc: "LGPD, GDPR, ISO 27001" },
-      { icon: Search, title: "Pentest", desc: "Testes de penetração e vulnerabilidades" },
-      { icon: AlertTriangle, title: "Gestão de Riscos", desc: "Identificação e mitigação de riscos" },
-      { icon: Shield, title: "Resposta a Incidentes", desc: "Reacção rápida e eficaz a ameaças" },
-      { icon: BookOpen, title: "Formação", desc: "Consciencialização em segurança digital" },
-    ],
-  },
-  {
-    icon: Cloud,
-    title: "Transformação Digital",
-    description: "Modernize os seus processos com as mais avançadas tecnologias.",
-    items: [
-      { icon: Cloud, title: "Migração para a Nuvem", desc: "AWS, Azure, Google Cloud" },
-      { icon: Server, title: "Modernização Legada", desc: "Actualização de sistemas existentes" },
-      { icon: Bot, title: "Automação RPA/BPM", desc: "Automação inteligente de processos" },
-      { icon: Brain, title: "IA & Machine Learning", desc: "Inteligência artificial aplicada" },
-    ],
-  },
-  {
-    icon: Server,
-    title: "Infraestrutura & Cloud Computing",
-    description: "Infraestrutura robusta e escalável para o seu negócio.",
-    items: [
-      { icon: Network, title: "Arquitectura de Redes", desc: "Design e implementação de redes" },
-      { icon: Database, title: "Data Centers", desc: "Gestão e optimização de data centers" },
-      { icon: Container, title: "Docker & Kubernetes", desc: "Conteinerização e orquestração" },
-      { icon: DollarSign, title: "Optimização de Custos", desc: "Eficiência em despesas de TI" },
-      { icon: RotateCcw, title: "Recuperação de Desastres", desc: "Planos de continuidade de negócio" },
-    ],
-  },
-  {
+    id: "software",
+    label: "Software",
     icon: Code,
-    title: "Desenvolvimento de Software & DevOps",
-    description: "Desenvolvimento ágil com práticas DevOps de excelência.",
+    title: "Desenvolvimento de Software",
+    description: "Aplicações e sistemas à medida, desenhados para o seu processo de negócio.",
+    summary: "Produto digital à medida, com engenharia e design no mesmo fluxo.",
     items: [
-      { icon: Layers, title: "Microsserviços", desc: "Arquitectura modular escalável" },
-      { icon: Cloud, title: "Serverless", desc: "Computação sem servidor" },
-      { icon: GitBranch, title: "CI/CD", desc: "Integração e entrega contínua" },
-      { icon: Workflow, title: "Scrum & Kanban", desc: "Metodologias ágeis" },
-      { icon: FileSearch, title: "Code Review & SonarQube", desc: "Qualidade de código garantida" },
+      { icon: Layers, title: "Aplicações & APIs", desc: "Web, mobile e microsserviços" },
+      { icon: GitBranch, title: "CI/CD & DevOps", desc: "Entrega contínua e observabilidade" },
+      { icon: Bot, title: "Automação RPA/BPM", desc: "Processos repetitivos automatizados" },
+      { icon: Brain, title: "IA & Machine Learning", desc: "Modelos aplicados ao negócio" },
+      { icon: PenTool, title: "UX/UI & Prototipagem", desc: "Design centrado no utilizador" },
+      { icon: TestTube, title: "Qualidade & SonarQube", desc: "Code review e testes automatizados" },
     ],
   },
   {
-    icon: Palette,
-    title: "UX, UI & Design Thinking",
-    description: "Experiências digitais centradas no utilizador.",
+    id: "noc",
+    label: "NOC",
+    icon: Network,
+    title: "Centro de Operações de Rede",
+    description: "Monitorização e gestão de redes e sistemas, para manter o serviço sempre disponível.",
+    summary: "Visibilidade 24/7 sobre redes, servidores e serviços críticos.",
     items: [
-      { icon: Users, title: "Pesquisa de Utilizadores", desc: "Entendimento profundo do utilizador" },
-      { icon: PenTool, title: "Prototipagem", desc: "Protótipos interactivos de alta fidelidade" },
-      { icon: TestTube, title: "Testes de Usabilidade", desc: "Validação com utilizadores reais" },
-      { icon: Accessibility, title: "Acessibilidade Digital", desc: "Design inclusivo para todos" },
+      { icon: BarChart3, title: "Monitorização 24/7", desc: "Zabbix, Grafana e Dynatrace" },
+      { icon: Network, title: "Gestão de Redes", desc: "Routers, switches, VPN e Wi-Fi" },
+      { icon: Bell, title: "Alertas & Escalação", desc: "Teams, SMS e regime on-call" },
+      { icon: Headphones, title: "ServiceDesk & JIRA", desc: "Chamados e incidentes" },
+      { icon: Settings, title: "ITIL & ITSM", desc: "Processos, catálogo e SLAs" },
+      { icon: Terminal, title: "Automação de Scripts", desc: "Tarefas repetitivas eliminadas" },
     ],
   },
   {
-    icon: BarChart3,
-    title: "Monitorização & ITSM",
-    description: "Visibilidade total sobre a sua infraestrutura de TI.",
+    id: "soc",
+    label: "SOC",
+    icon: Shield,
+    title: "Centro de Operações de Segurança",
+    description: "Detecção, análise e resposta a incidentes de cibersegurança.",
+    summary: "Defesa contínua: detectar, conter e responder antes do impacto.",
     items: [
-      { icon: BarChart3, title: "Zabbix, Grafana, Dynatrace", desc: "Monitorização avançada" },
-      { icon: Terminal, title: "Automação de Scripts", desc: "Automação de tarefas repetitivas" },
-      { icon: Headphones, title: "ServiceDesk & JIRA", desc: "Gestão de chamados e incidentes" },
-      { icon: Bell, title: "Alertas Automáticos", desc: "Teams, SMS e notificações" },
-      { icon: Settings, title: "Integração ITIL", desc: "Melhores práticas ITSM" },
+      { icon: FileSearch, title: "Auditoria & Compliance", desc: "ISO 27001, GDPR/LGPD" },
+      { icon: Search, title: "Pentest", desc: "Testes de intrusão e vulnerabilidades" },
+      { icon: AlertTriangle, title: "Gestão de Riscos", desc: "Identificação e mitigação" },
+      { icon: Shield, title: "Resposta a Incidentes", desc: "Contenção, análise e recuperação" },
+      { icon: Cpu, title: "SIEM & Threat Hunting", desc: "Correlação de eventos e caça a ameaças" },
+      { icon: BookOpen, title: "Formação", desc: "Consciencialização das equipas" },
+    ],
+  },
+  {
+    id: "infraestrutura",
+    label: "Infraestrutura",
+    icon: Server,
+    title: "Infraestrutura de TI",
+    description: "Planeamento e gestão da estrutura tecnológica, com foco em eficiência e escalabilidade.",
+    summary: "Do data center à cloud, com continuidade e custo sob controlo.",
+    items: [
+      { icon: Cloud, title: "Cloud & Migração", desc: "AWS, Azure e Google Cloud" },
+      { icon: Database, title: "Data Centers", desc: "Gestão e optimização" },
+      { icon: Container, title: "Docker & Kubernetes", desc: "Conteinerização e orquestração" },
+      { icon: RotateCcw, title: "Backup & Recuperação", desc: "Continuidade de negócio" },
+      { icon: Server, title: "Modernização Legada", desc: "Sistemas actualizados" },
+      { icon: DollarSign, title: "Optimização de Custos", desc: "Eficiência em despesas de TI" },
     ],
   },
 ];

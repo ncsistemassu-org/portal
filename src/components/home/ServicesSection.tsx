@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { Reveal } from "@/components/Reveal";
-import { servicesSummary } from "@/data/content";
+import { pillars } from "@/data/content";
 
 const ServicesSection = () => {
   return (
@@ -19,57 +19,64 @@ const ServicesSection = () => {
               <span className="eyebrow-dot" />
               Serviços
             </span>
-            <h2 className="display-2 mt-5 text-foreground">Soluções completas, do diagnóstico à operação.</h2>
+            <h2 className="display-2 mt-5 text-foreground">
+              Operação contínua, do código à infraestrutura.
+            </h2>
             <p className="lead mt-4">
-              Combinamos profundidade técnica e visão de negócio para entregar tecnologia que funciona — e continua a
-              funcionar.
+              Quatro pilares que se completam: construímos o software, operamos a rede, defendemos o perímetro e
+              mantemos a infraestrutura a funcionar.
             </p>
           </Reveal>
           <Reveal delay={0.1}>
             <Link to="/servicos" className="btn btn-outline btn-md shrink-0">
-              Ver todos os serviços
+              Ver os quatro pilares
               <ArrowRight />
             </Link>
           </Reveal>
         </div>
 
-        <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {servicesSummary.map((service, index) => (
-            <Reveal key={service.title} delay={index * 0.06} y={16} className="h-full">
+        <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {pillars.map((pillar, index) => (
+            <Reveal key={pillar.id} delay={index * 0.06} y={16} className="h-full">
               <Link
-                to={`/servicos#servico-${index + 1}`}
-                className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-background/80 p-6 backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:border-brand-200 hover:shadow-[0_0_0_1px_rgba(19,129,88,0.12),0_20px_50px_-20px_rgba(19,129,88,0.35)]"
+                to={`/servicos#${pillar.id}`}
+                className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-background/80 transition-all duration-300 hover:-translate-y-1 hover:border-brand-200 hover:shadow-[0_0_0_1px_rgba(19,129,88,0.12),0_24px_60px_-24px_rgba(19,129,88,0.4)]"
               >
-                <div
-                  aria-hidden="true"
-                  className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-brand-400/0 to-transparent transition-all duration-500 group-hover:via-brand-400/80"
-                />
-                <div
-                  aria-hidden="true"
-                  className="absolute -right-10 -top-10 h-28 w-28 rounded-full bg-brand-500/0 blur-2xl transition-colors duration-500 group-hover:bg-brand-500/10"
-                />
-
-                <div className="flex items-start justify-between gap-4">
-                  <span className="relative grid h-11 w-11 place-items-center rounded-xl border border-border bg-background text-primary transition-all duration-300 group-hover:border-brand-200 group-hover:bg-brand-50 group-hover:shadow-[0_0_20px_rgba(19,129,88,0.15)]">
-                    <service.icon className="h-5 w-5" />
+                {/* Illustration panel */}
+                <div className="relative flex h-[132px] items-center justify-center overflow-hidden border-b border-border bg-ink">
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(46,230,160,0.16),transparent_65%)]"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-0 opacity-[0.14] [background-image:linear-gradient(to_right,white_1px,transparent_1px),linear-gradient(to_bottom,white_1px,transparent_1px)] [background-size:26px_26px] [mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)]"
+                  />
+                  <span className="relative grid h-14 w-14 place-items-center rounded-2xl border border-white/10 bg-white/[0.04] text-brand-400 ring-1 ring-white/5 transition-transform duration-500 group-hover:scale-[1.06]">
+                    <pillar.icon className="h-6 w-6" />
                   </span>
-                  <span className="font-mono text-[11px] tracking-[0.2em] text-muted-foreground/60">
+                  <span className="absolute right-3 top-3 font-mono text-[10px] tracking-[0.18em] text-white/30">
                     {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <span className="absolute bottom-3 left-3 rounded-full border border-white/10 bg-white/[0.06] px-2.5 py-1 font-mono text-[9.5px] uppercase tracking-[0.16em] text-white/60">
+                    {pillar.label}
                   </span>
                 </div>
 
-                <h3 className="mt-5 font-display text-lg font-semibold tracking-tight text-foreground">
-                  {service.title}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{service.desc}</p>
+                <div className="flex flex-1 flex-col p-5">
+                  <h3 className="font-display text-[15.5px] font-semibold leading-snug tracking-tight text-foreground">
+                    {pillar.title}
+                  </h3>
+                  <p className="mt-2 text-[13px] leading-relaxed text-muted-foreground">{pillar.description}</p>
 
-                <span className="mt-auto inline-flex items-center gap-1.5 pt-6 text-[13px] font-semibold text-foreground">
-                  <span className="relative">
-                    Ver detalhes
-                    <span className="absolute -bottom-0.5 left-0 h-px w-0 bg-primary transition-all duration-300 group-hover:w-full" />
+                  <span className="mt-auto inline-flex items-center gap-1.5 pt-5 text-[12.5px] font-semibold text-foreground">
+                    <span className="relative">
+                      Ver pilar
+                      <span className="absolute -bottom-0.5 left-0 h-px w-0 bg-primary transition-all duration-300 group-hover:w-full" />
+                    </span>
+                    <ArrowUpRight className="h-3.5 w-3.5 text-primary transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                   </span>
-                  <ArrowUpRight className="h-4 w-4 text-primary transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-                </span>
+                </div>
               </Link>
             </Reveal>
           ))}
