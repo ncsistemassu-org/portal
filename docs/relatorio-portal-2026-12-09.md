@@ -75,6 +75,12 @@
 - **Política de Privacidade** reescrita (Lei 22/11 + RGPD).
 - Erro de migração (`created_at` ambíguo) corrigido e reaplicado; funções publicadas.
 
+### Ronda 8 — Quatro pilares
+- O posicionamento passou de **seis áreas** para **quatro pilares**: Desenvolvimento de Software, **NOC**, **SOC** e Infraestrutura de TI.
+- Nova secção na home com cartões (painel de ilustração, chip do pilar, descrição e link), página de serviços reorganizada e rodapé alinhado.
+- Âncoras semânticas: `#software`, `#noc`, `#soc`, `#infraestrutura` — usadas pela home, rodapé e respostas do assistente.
+- SEO actualizado (home, OG, Twitter) e respostas do chat reescritas; *prompt* da função `chat` actualizado (deploy pendente).
+
 ---
 
 ## 4. Checklist — antes e agora
@@ -113,6 +119,17 @@
 | 18 | dev server caía (EBUSY) | watcher ignora temporários, estável |
 | 19 | chave **secreta** no `.env` do frontend | chave **anon**; bundle auditado sem segredos |
 | 20 | `.env` fora do `.gitignore` | `.env*`, `supabase/.temp/` ignorados |
+| 21 | seis áreas de serviço genéricas | **quatro pilares**: Software, NOC, SOC e Infraestrutura |
+| 22 | âncoras `#servico-1…6` | `#software`, `#noc`, `#soc`, `#infraestrutura` |
+
+### Os quatro pilares
+
+| Pilar | O que cobre | Absorveu |
+|---|---|---|
+| **Software** | Apps e sistemas à medida, APIs, CI/CD, RPA, IA, UX/UI | Software & DevOps, UX/UI, parte de Transformação Digital |
+| **NOC** | Monitorização 24/7, redes, alertas, ServiceDesk, ITIL/ITSM | Monitorização & ITSM |
+| **SOC** | Auditoria, pentest, riscos, resposta a incidentes, SIEM | Segurança da Informação |
+| **Infraestrutura** | Cloud, data centers, Kubernetes, backup/DR, custos | Infraestrutura & Cloud, parte de Transformação Digital |
 
 ---
 
@@ -187,7 +204,7 @@ O `.env` tinha `VITE_SUPABASE_ANON_KEY="sb_secret_…"` — a **chave secreta** 
 |---|---|---|
 | 1 | Rotacionar a chave `sb_secret_…` | Cliente (dashboard) |
 | 2 | Limpar secrets `VITE_*` e `MINHA_CHAVE` | Cliente (dashboard) |
-| 3 | Commit das 24 alterações pendentes (13 modificados + 11 novos) | Cliente / equipa |
+| 3 | Commit das 9 alterações dos quatro pilares | Cliente / equipa |
 | 4 | Definir `app_metadata.role = "staff"` para ler no dashboard | Cliente |
 | 5 | Decidir `GEO_LOOKUP` (IP → cidade) e publicá-lo na política | Cliente |
 | 6 | Agendar retenção (ex.: `pg_cron` para limpar chat > 12 meses) | Equipa técnica |
@@ -224,4 +241,4 @@ delete from public.chat_sessions where created_at < now() - interval '12 months'
 
 ---
 
-*Documento gerado no fim da sessão de trabalho de 9 de Dezembro de 2026. As alterações de código estão no working tree (24 entradas: 13 ficheiros modificados e 11 novos), à espera de commit.*
+*Documento gerado no fim da sessão de trabalho de 9 de Dezembro de 2026. As alterações desta última ronda (quatro pilares) estão no working tree — 9 ficheiros — à espera de commit. As rondas anteriores foram publicadas no commit `c70ec6f`.*
