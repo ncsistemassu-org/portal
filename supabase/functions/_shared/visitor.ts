@@ -52,6 +52,13 @@ export const contextSchema = z.object({
     })
     .partial()
     .optional(),
+  /** Chat personalisation: the first name the visitor chose to share. */
+  visitor: z
+    .object({
+      name: z.string().min(1).max(60).optional(),
+    })
+    .partial()
+    .optional(),
 });
 
 export type VisitorContext = z.infer<typeof contextSchema>;

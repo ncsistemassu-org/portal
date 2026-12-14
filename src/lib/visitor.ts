@@ -34,6 +34,8 @@ export interface VisitorContext {
   };
   geo?: GeoPoint & { source: "browser" };
   page?: { path?: string; referrer?: string; utm?: Record<string, string> };
+  /** Chat personalisation: the first name the visitor chose to share. */
+  visitor?: { name?: string };
 }
 
 const VISITOR_COOKIE = "ncs_vid";

@@ -86,14 +86,42 @@ const normalize = (value: string) =>
 const CHAT_STORAGE_KEY = "ncs_chat_v1";
 const MAX_STORED_MESSAGES = 40;
 
+const NAME_STOPWORDS = new Set([
+  "o", "a", "um", "uma", "de", "da", "do", "aqui", "novo", "nova",
+  "responsavel", "diretor", "diretora", "gerente", "gestor", "gestora", "dono", "dona",
+  "ceo", "cto", "cio", "coo", "fundador", "fundadora", "administrador", "administradora",
+  "cliente", "interessado", "interessada", "representante", "engenheiro", "engenheira",
+  "empresa", "companhia", "equipa", "equipe", "tecnico", "tecnica",
+]);
+
+/** "Meu nome é Nalson", "chamo-me Ana", "sou o João" → "Nalson" | "Ana" | "João". */
+function extractVisitorName(text: string): string | null {
+  const explicit = text.match(
+    /(?:meu nome (?:é|e)|o meu nome (?:é|e)|chamo-me|me chamo|pode chamar-me|podes chamar-me|pode me chamar|podes chamar)\s+([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ'’-]{1,29})/i,
+  );
+  // Bare "sou" only counts with a capitalised name ("sou o João"), so
+  // "sou programador" or "sou de Luanda" are not mistaken for introductions.
+  const informal = text.match(/(?:^|[.,!?]\s*)(?:sou (?:o |a )?)([A-ZÀ-Ý][a-zà-ÿ'’-]{1,29})\b/);
+  const match = explicit ?? informal;
+  if (!match) return null;
+  const raw = match[1].trim();
+  if (NAME_STOPWORDS.has(normalize(raw))) return null;
+  const lower = raw.toLocaleLowerCase("pt");
+  return raw === raw.toUpperCase() || raw === lower ? lower.charAt(0).toUpperCase() + lower.slice(1) : raw;
+}
+
 /** Restores the conversation for this tab (survives reloads and navigation). */
-function loadStoredChat(): { messages: ChatMessage[]; open: boolean } | null {
+function loadStoredChat(): { messages: ChatMessage[]; open: boolean; name?: string } | null {
   try {
     const raw = window.sessionStorage.getItem(CHAT_STORAGE_KEY);
     if (!raw) return null;
-    const parsed = JSON.parse(raw) as { messages?: ChatMessage[]; open?: boolean };
+    const parsed = JSON.parse(raw) as { messages?: ChatMessage[]; open?: boolean; name?: string };
     if (!Array.isArray(parsed.messages) || parsed.messages.length === 0) return null;
-    return { messages: parsed.messages.slice(-MAX_STORED_MESSAGES), open: Boolean(parsed.open) };
+    return {
+      messages: parsed.messages.slice(-MAX_STORED_MESSAGES),
+      open: Boolean(parsed.open),
+      name: typeof parsed.name === "string" && parsed.name.trim() ? parsed.name.trim() : undefined,
+    };
   } catch {
     return null;
   }
@@ -159,19 +187,42 @@ function RichText({ text }: { text: string }) {
   );
 }
 
-function getReply(raw: string): BotReply {
+function getReply(raw: string, visitorName?: string): BotReply {
   const q = normalize(raw);
   const words = q.split(/[^a-z0-9]+/).filter(Boolean);
   const has = (...terms: string[]) => terms.some((term) => q.includes(term));
   const hasWord = (...terms: string[]) => terms.some((term) => words.includes(term));
+  const name = visitorName?.trim();
+
+  if (extractVisitorName(raw)) {
+    const introduced = extractVisitorName(raw) as string;
+    return {
+      text: `Prazer, ${introduced}! 👋 Fico feliz por falar consigo. Em que posso ajudar hoje — desenvolvimento de software, NOC, SOC, infraestrutura de TI ou algo mais específico?`,
+      quickReplies: ["Ver serviços", "Pedir orçamento", "Falar com humano"],
+    };
+  }
+
+  if (
+    has("quem es", "quem e voce", "es um robo", "e um robo", "es humano", "e humano", "inteligencia artificial", "chatbot") ||
+    hasWord("bot", "robo")
+  ) {
+    return {
+      text: `Sou o assistente virtual da NCSISTEMAS — uma IA que responde com base no site e nos nossos serviços${name ? `, ${name}` : ""}. Se preferir falar com uma pessoa da equipa, encaminho-o num instante.`,
+      links: [
+        { label: "WhatsApp", href: site.whatsapp },
+        { label: "Formulário de contacto", to: "/contacto" },
+      ],
+      quickReplies: ["Falar com humano", "Ver serviços"],
+    };
+  }
 
   if (has("obrigado", "obrigada", "agradecido", "thanks")) {
-    return { text: "De nada! Se precisar de mais alguma coisa, estou por aqui. 😊" };
+    return { text: `De nada${name ? `, ${name}` : ""}! Se precisar de mais alguma coisa, estou por aqui. 😊` };
   }
 
   if (has("humano", "pessoa", "atendente", "agente", "operador")) {
     return {
-      text: "Claro. Para falar com uma pessoa da equipa, use o WhatsApp ou o formulário de contacto — respondemos o mais rápido possível.",
+      text: `Claro${name ? `, ${name}` : ""}. Para falar com uma pessoa da equipa, use o WhatsApp ou o formulário de contacto — respondemos o mais rápido possível.`,
       links: [
         { label: "WhatsApp", href: site.whatsapp },
         { label: "Formulário de contacto", to: "/contacto" },
@@ -283,27 +334,31 @@ function getReply(raw: string): BotReply {
   }
 
   if (has("ola", "bom dia", "boa tarde", "boa noite", "hello", "hi") || hasWord("oi")) {
-    return welcome;
+    return {
+      text: `Olá${name ? `, ${name}` : ""}! 👋 ${name ? "Que bom falar consigo novamente. " : "Bem-vindo(a) à NCSISTEMAS. "}Posso ajudar com serviços, orçamentos ou contacto — o que precisa?`,
+      quickReplies: ["Ver serviços", "Pedir orçamento", "Falar com humano", "Onde estão?"],
+    };
   }
 
   return {
-    text: "Não tenho a certeza sobre isso, mas posso encaminhá-lo. Pode ver os serviços ou falar directamente com a equipa.",
+    text: `${name ? `${name}, b` : "B"}oa pergunta! Para não lhe dar uma resposta imprecisa, o melhor é a nossa equipa confirmar consigo. Entretanto, posso ajudar com os nossos serviços, orçamentos ou contacto.`,
     links: [
       { label: "Ver serviços", to: "/servicos" },
       { label: "Formulário de contacto", to: "/contacto" },
     ],
-    quickReplies: ["Falar com humano"],
+    quickReplies: ["Ver serviços", "Falar com humano"],
   };
 }
 
 export function ChatAssistant() {
-  const restored = useRef<{ messages: ChatMessage[]; open: boolean } | null>(null);
+  const restored = useRef<{ messages: ChatMessage[]; open: boolean; name?: string } | null>(null);
   if (restored.current === null) restored.current = loadStoredChat();
 
   const [open, setOpen] = useState(() => restored.current?.open ?? false);
   const [input, setInput] = useState("");
   const [typing, setTyping] = useState(false);
   const [slow, setSlow] = useState(false);
+  const [visitorName, setVisitorName] = useState(() => restored.current?.name ?? "");
   const [messages, setMessages] = useState<ChatMessage[]>(
     () => restored.current?.messages ?? [{ id: "welcome", role: "bot", ...welcome }],
   );
@@ -335,14 +390,14 @@ export function ChatAssistant() {
       try {
         window.sessionStorage.setItem(
           CHAT_STORAGE_KEY,
-          JSON.stringify({ messages: messages.slice(-MAX_STORED_MESSAGES), open }),
+          JSON.stringify({ messages: messages.slice(-MAX_STORED_MESSAGES), open, name: visitorName }),
         );
       } catch {
         /* storage may be blocked */
       }
     }, 250);
     return () => window.clearTimeout(timer);
-  }, [messages, open]);
+  }, [messages, open, visitorName]);
 
   // After a few seconds without tokens, explain the wait instead of silent dots.
   useEffect(() => {
@@ -429,6 +484,11 @@ export function ChatAssistant() {
     const text = raw.trim();
     if (!text || typing) return;
 
+    // Remember a name the visitor chooses to share (persisted with the chat).
+    const detectedName = extractVisitorName(text);
+    const name = detectedName ?? visitorName;
+    if (detectedName && detectedName !== visitorName) setVisitorName(detectedName);
+
     const userMessage: ChatMessage = { id: nextId(), role: "user", text };
     const history = [...messages, userMessage]
       .filter((message) => message.text.trim().length > 0)
@@ -459,7 +519,7 @@ export function ChatAssistant() {
 
       const result = await streamChatReply(history, {
         signal: controller.signal,
-        context: collectContext(),
+        context: collectContext(name ? { visitor: { name } } : {}),
         onDelta: (delta) => {
           if (!streamed) {
             // First token: replace the typing bubble with the real answer.
@@ -475,7 +535,7 @@ export function ChatAssistant() {
       if (result.ok) {
         if (!streamed) {
           setTyping(false);
-          setMessages((prev) => [...prev, { id: botId, role: "bot", ...getReply(text) }]);
+          setMessages((prev) => [...prev, { id: botId, role: "bot", ...getReply(text, name) }]);
         } else {
           if (frameRef.current) {
             window.cancelAnimationFrame(frameRef.current);
@@ -508,7 +568,7 @@ export function ChatAssistant() {
     await new Promise<void>((resolve) => {
       timerRef.current = window.setTimeout(resolve, 650 + Math.min(text.length * 8, 500));
     });
-    setMessages((prev) => [...prev, { id: nextId(), role: "bot", ...getReply(text) }]);
+    setMessages((prev) => [...prev, { id: nextId(), role: "bot", ...getReply(text, name) }]);
     setTyping(false);
   };
 
@@ -572,7 +632,7 @@ export function ChatAssistant() {
                     <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-brand-400 opacity-70" />
                     <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-brand-400" />
                   </span>
-                  Online agora
+                  Online agora{visitorName ? ` · Olá, ${visitorName}` : ""}
                 </p>
               </div>
               <div className="relative ml-auto flex items-center gap-1">

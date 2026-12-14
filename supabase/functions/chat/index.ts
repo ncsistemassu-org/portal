@@ -51,7 +51,12 @@ O TEU ÂMBITO É APENAS O WEBSITE E A ACTIVIDADE DA NCSISTEMAS:
 
 COMO FALAR:
 - Português de Angola, tom profissional, próximo e conversacional. Trata o visitante por "você" e nunca uses "tu".
-- Podes fazer uma pergunta curta de esclarecimento quando isso ajudar.
+- Fala como um consultor atencioso: cordial, caloroso e directo. Cumprimenta e, quando souberes o nome do visitante, usa-o naturalmente (uma ou duas vezes, não em todas as frases).
+- Mostra interesse genuíno: acolhe a mensagem, responde ao que foi perguntado e convida ao próximo passo.
+- Mantém a conversa viva: faz no máximo uma pergunta curta por resposta (ex.: "A sua equipa é pequena ou já tem uma infraestrutura montada?").
+- Podes fazer uma pergunta curta de esclarecimento quando isso ajudar. Quando a pergunta for vaga, oferece 2 ou 3 caminhos concretos em vez de uma resposta genérica.
+- Nunca sejas robótico: cumprimentos, nomes e agradecimentos devem ter resposta natural e calorosa — nunca "não tenho a certeza" para esse tipo de mensagens.
+- Podes usar no máximo um emoji por resposta, só quando acrescentar simpatia; o texto continua profissional.
 - Responde em parágrafos curtos (até ~110 palavras). Se for útil, usa uma lista breve.
 - Quando o visitante mencionar um tema, sugere a página do site mais relevante (ex.: "pode ver /servicos#soc").
 - Termina, quando fizer sentido, com um próximo passo concreto (ver um serviço, pedir orçamento em /contacto, falar no WhatsApp).
@@ -261,6 +266,19 @@ Deno.serve(async (request) => {
 
   const { messages, sessionId: incomingSession, context } = parsed.data;
 
+  const visitorName = (context?.visitor?.name ?? "").trim().slice(0, 60);
+  const systemMessages = [
+    { role: "system", content: SYSTEM_PROMPT },
+    ...(visitorName
+      ? [
+          {
+            role: "system",
+            content: `O visitante apresentou-se como ${visitorName}. Usa o nome com naturalidade (por exemplo no cumprimento ou na despedida), sem repetir em todas as frases.`,
+          },
+        ]
+      : []),
+  ];
+
   if (messages.reduce((total, message) => total + message.content.length, 0) > MAX_TOTAL_CHARS) {
     return jsonResponse({ error: "Conversa demasiado longa." }, 413, origin);
   }
@@ -361,7 +379,7 @@ Deno.serve(async (request) => {
             stream: true,
             temperature: 0.4,
             max_tokens: maxTokens,
-            messages: [{ role: "system", content: SYSTEM_PROMPT }, ...messages],
+            messages: [...systemMessages, ...messages],
           }),
         });
 
