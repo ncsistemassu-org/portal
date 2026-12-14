@@ -273,3 +273,49 @@ Sem ele, um refresh nessas rotas devolve 404 da Vercel.
 O proxy não corre no `vite dev` (é uma função da Vercel). Para testar o bundle
 de produção com proxy, sirva `dist/` e monte os handlers — foi assim que a
 verificação foi feita nesta sessão.
+---
+
+## Modelo de IA do chat: grátis primeiro, DeepSeek como reserva
+
+A função `chat` fala com qualquer endpoint **OpenAI-compatible**
+(`POST {base}/chat/completions`, `stream: true`). Vários provedores podem estar
+configurados ao mesmo tempo: a função tenta-os em sequência até um responder,
+e devolve `x-ai-provider` com o que respondeu.
+
+Ordem padrão (só entram os que tiverem chave):
+
+| # | Provedor | Variáveis | Modelo por omissão | Custo |
+|---|---|---|---|---|
+| 1 | **Groq** | `GROQ_API_KEY`, `GROQ_MODEL` | `llama-3.3-70b-versatile` | free tier |
+| 2 | **Gemini** | `GEMINI_API_KEY`, `GEMINI_MODEL` | `gemini-2.0-flash` | free tier |
+| 3 | **OpenRouter** | `OPENROUTER_API_KEY`, `OPENROUTER_MODEL` | `deepseek/deepseek-chat-v3-0324:free` | modelos `:free` |
+| 4 | **DeepSeek** | `AI_API_KEY` (ou `DEEPSEEK_API_KEY`), `AI_MODEL`, `AI_BASE_URL` | `deepseek-chat` | pago, barato |
+| 5 | **Ollama** | `OLLAMA_BASE_URL`, `OLLAMA_MODEL` | `llama3.2` | local, grátis |
+
+`AI_PROVIDER_ORDER` reordena a lista (ex.: `deepseek,groq`). Sem qualquer chave,
+a função responde `503 not_configured`; se todos falharem, `502` com a lista de
+falhas (`providers`).
+
+### Receita rápida: começar grátis
+
+1. Crie uma chave em https://console.groq.com/keys (não pede cartão).
+2. No Supabase:
+
+```bash
+supabase secrets set GROQ_API_KEY="gsk_..." GROQ_MODEL="llama-3.3-70b-versatile"
+supabase functions deploy chat
+```
+
+3. Confirme:
+
+```bash
+curl -i -X POST "https://SEU-PROJETO.supabase.co/functions/v1/chat" \
+  -H "Authorization: Bearer $ANON" -H "apikey: $ANON" \
+  -H "Content-Type: application/json" \
+  -d '{"messages":[{"role":"user","content":"Quais são os vossos pilares?"}]}'
+# cabeçalho esperado: x-ai-provider: groq
+```
+
+Para acrescentar Gemini como segundo (também grátis), basta definir
+`GEMINI_API_KEY` — o fallback é automático. O rate-limit da função (por IP) e o
+limite de 450 tokens protegem contra abuso dos free tiers.

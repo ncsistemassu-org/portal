@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, ArrowUpRight, Bot, MessageCircle, Send, X } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Bot, MessageCircle, RotateCcw, Send, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { site } from "@/data/content";
 import { isBackendConfigured, streamChatReply } from "@/lib/edge";
@@ -29,6 +29,49 @@ const PANEL_SPRING = { type: "spring", stiffness: 340, damping: 30, mass: 0.85 }
 const BUBBLE_SPRING = { type: "spring", stiffness: 480, damping: 34, mass: 0.7 } as const;
 const ICON_SPRING = { type: "spring", stiffness: 520, damping: 28 } as const;
 
+const AI_FOLLOW_UPS: ChatLink[] = [
+  { label: "Pedir orçamento", to: "/contacto" },
+  { label: "WhatsApp", href: site.whatsapp },
+];
+
+/**
+ * Quick actions for an AI answer: contextual pillar links first, then the two
+ * conversion links. Keeps at most three so the options stay scannable.
+ */
+const ACTION_RULES: { pattern: RegExp; link: ChatLink }[] = [
+  {
+    pattern: /(seguran[çc]a|\bsoc\b|pentest|iso\s?27001|gdpr|lgpd|auditoria|riscos?|incidentes?|ciber)/i,
+    link: { label: "SOC & segurança", to: "/servicos#soc" },
+  },
+  {
+    pattern: /(\bnoc\b|redes?|monitoriza|24\/7|itil|itsm|zabbix|grafana|dynatrace|alertas?)/i,
+    link: { label: "NOC & redes", to: "/servicos#noc" },
+  },
+  {
+    pattern: /(software|aplica[çc][õo]es?|\bapis?\b|devops|ci\/cd|rpa|machine learning|intelig[êe]ncia artificial|\bux\b|interfaces?)/i,
+    link: { label: "Software", to: "/servicos#software" },
+  },
+  {
+    pattern: /(infraestrutura|cloud|nuvem|data ?cent(?:er|re)s?|kubernetes|docker|backup|servidores?|aws|azure)/i,
+    link: { label: "Infraestrutura de TI", to: "/servicos#infraestrutura" },
+  },
+  {
+    pattern: /(clientes?|parcerias?|depoimentos?|casos? de sucesso)/i,
+    link: { label: "Clientes", to: "/clientes" },
+  },
+  {
+    pattern: /(quem somos|sobre a ncsistemas|hist[óo]ria|equipa|funda[çc][ãa]o|desde quando)/i,
+    link: { label: "Sobre nós", to: "/sobre" },
+  },
+];
+
+function suggestActions(text: string): ChatLink[] {
+  const contextual = ACTION_RULES.filter((rule) => rule.pattern.test(text))
+    .map((rule) => rule.link)
+    .slice(0, 2);
+  return [...contextual, ...AI_FOLLOW_UPS].slice(0, 3);
+}
+
 const welcome: BotReply = {
   text: "Olá! 👋 Sou o assistente virtual da NCSISTEMAS. Posso ajudar com serviços, orçamentos ou contacto. O que precisa?",
   quickReplies: ["Ver serviços", "Pedir orçamento", "Falar com humano", "Onde estão?"],
@@ -39,6 +82,82 @@ const normalize = (value: string) =>
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase();
+
+const CHAT_STORAGE_KEY = "ncs_chat_v1";
+const MAX_STORED_MESSAGES = 40;
+
+/** Restores the conversation for this tab (survives reloads and navigation). */
+function loadStoredChat(): { messages: ChatMessage[]; open: boolean } | null {
+  try {
+    const raw = window.sessionStorage.getItem(CHAT_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { messages?: ChatMessage[]; open?: boolean };
+    if (!Array.isArray(parsed.messages) || parsed.messages.length === 0) return null;
+    return { messages: parsed.messages.slice(-MAX_STORED_MESSAGES), open: Boolean(parsed.open) };
+  } catch {
+    return null;
+  }
+}
+
+const INTERNAL_PATH =
+  /^\/(?:servicos(?:#(?:software|noc|soc|infraestrutura))?|sobre|clientes|blog|contacto|privacidade|termos)$/;
+
+/** Minimal safe formatting: **bold**, *italic*, `code`, bullets, URLs and site paths. */
+function RichText({ text }: { text: string }) {
+  const normalized = text.replace(/^\s*[-*]\s+/gm, "• ");
+  const parts = normalized.split(
+    /(\*\*[^*]+\*\*|`[^`]+`|\*[^*\n]+\*|https?:\/\/[^\s)]+|\/(?:servicos(?:#(?:software|noc|soc|infraestrutura))?|sobre|clientes|blog|contacto|privacidade|termos))/g,
+  );
+
+  return (
+    <>
+      {parts.map((part, index) => {
+        if (part.startsWith("**") && part.endsWith("**")) {
+          return <strong key={index}>{part.slice(2, -2)}</strong>;
+        }
+        if (part.startsWith("`") && part.endsWith("`")) {
+          const inner = part.slice(1, -1);
+          if (INTERNAL_PATH.test(inner)) {
+            return (
+              <Link key={index} to={inner} className="underline underline-offset-2">
+                {inner}
+              </Link>
+            );
+          }
+          return (
+            <code key={index} className="rounded bg-white/10 px-1 py-0.5 text-[12px]">
+              {inner}
+            </code>
+          );
+        }
+        if (part.startsWith("*") && part.endsWith("*") && part.length > 2) {
+          return <em key={index}>{part.slice(1, -1)}</em>;
+        }
+        if (INTERNAL_PATH.test(part)) {
+          return (
+            <Link key={index} to={part} className="underline underline-offset-2">
+              {part}
+            </Link>
+          );
+        }
+        if (/^https?:\/\//.test(part)) {
+          return (
+            <a
+              key={index}
+              href={part}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline underline-offset-2"
+            >
+              {part}
+            </a>
+          );
+        }
+        return <span key={index}>{part}</span>;
+      })}
+    </>
+  );
+}
 
 function getReply(raw: string): BotReply {
   const q = normalize(raw);
@@ -178,12 +297,16 @@ function getReply(raw: string): BotReply {
 }
 
 export function ChatAssistant() {
-  const [open, setOpen] = useState(false);
+  const restored = useRef<{ messages: ChatMessage[]; open: boolean } | null>(null);
+  if (restored.current === null) restored.current = loadStoredChat();
+
+  const [open, setOpen] = useState(() => restored.current?.open ?? false);
   const [input, setInput] = useState("");
   const [typing, setTyping] = useState(false);
-  const [messages, setMessages] = useState<ChatMessage[]>([
-    { id: "welcome", role: "bot", ...welcome },
-  ]);
+  const [slow, setSlow] = useState(false);
+  const [messages, setMessages] = useState<ChatMessage[]>(
+    () => restored.current?.messages ?? [{ id: "welcome", role: "bot", ...welcome }],
+  );
 
   const reduce = useReducedMotion();
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -196,6 +319,49 @@ export function ChatAssistant() {
   const abortRef = useRef<AbortController | null>(null);
 
   const nextId = () => `msg-${++idRef.current}`;
+
+  // Continue numbering after restored messages so keys never collide.
+  useEffect(() => {
+    for (const message of messages) {
+      const match = /^msg-(\d+)$/.exec(message.id);
+      if (match) idRef.current = Math.max(idRef.current, Number(match[1]));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Persist the conversation (debounced so streaming does not write per frame).
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      try {
+        window.sessionStorage.setItem(
+          CHAT_STORAGE_KEY,
+          JSON.stringify({ messages: messages.slice(-MAX_STORED_MESSAGES), open }),
+        );
+      } catch {
+        /* storage may be blocked */
+      }
+    }, 250);
+    return () => window.clearTimeout(timer);
+  }, [messages, open]);
+
+  // After a few seconds without tokens, explain the wait instead of silent dots.
+  useEffect(() => {
+    if (!typing) {
+      setSlow(false);
+      return;
+    }
+    const timer = window.setTimeout(() => setSlow(true), 2200);
+    return () => window.clearTimeout(timer);
+  }, [typing]);
+
+  const resetChat = () => {
+    abortRef.current?.abort();
+    if (timerRef.current) window.clearTimeout(timerRef.current);
+    if (frameRef.current) window.cancelAnimationFrame(frameRef.current);
+    setMessages([{ id: `msg-${++idRef.current}`, role: "bot", ...welcome }]);
+    setTyping(false);
+    setInput("");
+  };
 
   useEffect(() => {
     return () => {
@@ -316,7 +482,11 @@ export function ChatAssistant() {
             frameRef.current = 0;
           }
           setMessages((prev) =>
-            prev.map((message) => (message.id === botId ? { ...message, text: streamed } : message)),
+            prev.map((message) =>
+              message.id === botId
+                ? { ...message, text: streamed, links: suggestActions(`${text}\n${streamed}`) }
+                : message,
+            ),
           );
         }
         return;
@@ -405,14 +575,27 @@ export function ChatAssistant() {
                   Online agora
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={() => setOpen(false)}
-                className="relative ml-auto grid h-8 w-8 place-items-center rounded-full text-white/60 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
-                aria-label="Fechar assistente"
-              >
-                <X className="h-4 w-4" />
-              </button>
+              <div className="relative ml-auto flex items-center gap-1">
+                {messages.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={resetChat}
+                    className="grid h-8 w-8 place-items-center rounded-full text-white/60 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+                    aria-label="Nova conversa"
+                    title="Nova conversa"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" />
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setOpen(false)}
+                  className="grid h-8 w-8 place-items-center rounded-full text-white/60 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+                  aria-label="Fechar assistente"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
             </motion.div>
 
             {/* Messages */}
@@ -442,7 +625,7 @@ export function ChatAssistant() {
                         : "rounded-tl-md border border-border bg-background text-foreground",
                     )}
                   >
-                    {message.text}
+                    <RichText text={message.text} />
                   </div>
 
                   {message.links && (
@@ -527,6 +710,9 @@ export function ChatAssistant() {
                           }
                         />
                       ))}
+                      {slow && (
+                        <span className="ml-1 text-[11.5px] text-muted-foreground">A preparar resposta…</span>
+                      )}
                     </div>
                   </motion.div>
                 )}

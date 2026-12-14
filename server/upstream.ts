@@ -41,7 +41,7 @@ const json = (body: unknown, status: number) =>
     headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" },
   });
 
-const FORWARDED_HEADERS = ["x-chat-session", "x-chat-exchange", "x-chat-logged"];
+const FORWARDED_HEADERS = ["x-chat-session", "x-chat-exchange", "x-chat-logged", "x-ai-provider"];
 
 export async function forward(request: Request, path: string): Promise<Response> {
   if (request.method === "OPTIONS") {
